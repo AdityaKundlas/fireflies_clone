@@ -31,15 +31,15 @@
 
 ---
 
-## Phase 2 — Backend Core API (`feat/backend-foundation` / `feat/api`)
-- [ ] Implement `/health` endpoint
-- [ ] Implement Meeting CRUD, filtering (`q`, `participant`, `date_from`, `date_to`, `source_type`), deterministic pagination & sorting
-- [ ] Implement Transcript parser (`.txt` & `.json`) and atomic `POST /api/v1/meetings/import`
-- [ ] Implement Transcript segment CRUD & boundary validation
-- [ ] Implement Summary CRUD & deterministic extractive generator (with manual-edit protection)
-- [ ] Implement Chapters CRUD
-- [ ] Implement Action Items CRUD & status/completed_at transitions
-- [ ] Write unit & integration tests with `pytest` (separate test SQLite DB) and verify all pass
+## Phase 2 — Backend Core API (`feat/backend-api`)
+- [x] Implement `/health` endpoint
+- [x] Implement Meeting CRUD, filtering (`q`, `participant`, `date_from`, `date_to`, `source_type`), deterministic pagination & sorting
+- [x] Implement Transcript parser (`.txt` & `.json`) and atomic `POST /api/v1/meetings/import` (+ `/import/preview`)
+- [x] Implement Transcript segment CRUD & boundary validation
+- [x] Implement Summary CRUD & deterministic extractive generator (with manual-edit protection)
+- [x] Implement Chapters CRUD
+- [x] Implement Action Items CRUD & status/completed_at transitions
+- [x] Write unit & integration tests with `pytest` (separate test SQLite DB) and verify all pass
 
 ---
 
