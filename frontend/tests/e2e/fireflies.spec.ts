@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Fireflies Post-Meeting Workspace E2E", () => {
+  test("covers library filtering, playback sync, transcript search, action items, import, delete, and global search", async ({
+    page,
+  }) => {
+    // 1. Open seeded meetings library
+    await page.goto("/meetings");
+    await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
+    await expect(page.getByText("Engineering Sprint Planning — Q4 Release")).toBeVisible();
+
+    // 2. Search and filter meetings
+    const searchInput = page.getByLabel("Search meetings");
+    await searchInput.fill("Sprint");
+    await expect(page.getByText("Showing 1–1 of 1 meetings")).toBeVisible();
+    await searchInput.fill("");
+    await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
+
+    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByPlaceholder("e.g. Aditya, Rahul, Elena").fill("Elena");
+    await expect(page.getByText("Customer Onboarding Feedback — Enterprise Pilot")).toBeVisible();
+    await page.getByRole("button", { name: "Remove participant filter" }).click();
+    await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
+
+    // 3. Open flagship meeting
+    await page.getByRole("link", { name: "Engineering Sprint Planning — Q4 Release" }).click();
+    await expect(page).toHaveURL(/\/meetings\/\d+/);
+    await expect(page.getByRole("heading", { name: "Engineering Sprint Planning — Q4 Release" })).toBeVisible();
+    await expect(page.getByText("00:00 / 01:30")).toBeVisible();
+
+    // 4. Click a transcript timestamp -> verify player seeks
+    const transcriptRegion = page.getByRole("region", { name: "Meeting Transcript" });
+    await transcriptRegion.getByRole("button", { name: "00:23", exact: true }).click();
+    await expect(page.getByText("00:23 / 01:30")).toBeVisible();
+
+    // 5. Move seek bar -> verify active transcript segment updates
+    const scrubber = page.getByLabel("Seek meeting timeline");
+    await scrubber.fill("47000");
+    await expect(page.getByText("00:47 / 01:30")).toBeVisible();
+    const activeSeg = page.locator('[data-active="true"]');
+    await expect(activeSeg).toContainText("Priya Nair");
+    await expect(activeSeg).toContainText("PlaybackContext");
+
+    // 6. Search within transcript
+    const transcriptSearch = page.getByLabel("Search within transcript");
+    await transcriptSearch.fill("FTS5");
+    await expect(page.getByText("1/1")).toBeVisible();
+    await expect(page.locator("mark", { hasText: "FTS5" })).toBeVisible();
+    await page.getByLabel("Clear transcript search").click();
+
+    // 7. Create & complete an action item, refresh and verify persistence
+    await page.getByRole("button", { name: "New Task" }).click();
+    await page.getByPlaceholder("Describe the follow-up action item...").fill("Verify E2E persistence");
+    await page.getByRole("button", { name: "Add Task" }).click();
+    await expect(page.getByText("Verify E2E persistence")).toBeVisible();
+
+    const taskRow = page.locator("div", { hasText: "Verify E2E persistence" }).filter({
+      has: page.getByLabel("Complete action item"),
+    }).last();
+    await taskRow.getByLabel("Complete action item").click();
+    await expect(page.getByLabel("Reopen action item").first()).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText("Verify E2E persistence")).toBeVisible();
+
+    // 8. Global search (Ctrl+K) jump to timestamp
+    await page.keyboard.press("Control+k");
+    const globalInput = page.getByPlaceholder("Search by keyword across all meeting transcripts...");
+    await expect(globalInput).toBeVisible();
+    await globalInput.fill("pagination");
+    await expect(page.getByText(/matches/i)).toBeVisible();
+    await page.getByRole("button", { name: /Engineering Sprint Planning/i }).first().click();
+    await expect(page).toHaveURL(/\/meetings\/\d+\?t=\d+/);
+
+    // 9. Import a transcript from Meetings Library, verify it opens, then delete it
+    await page.goto("/meetings");
+    await page.getByRole("button", { name: /Capture/i }).click();
+    await page.getByRole("menuitem", { name: /Import Transcript/i }).click();
+    await page.getByPlaceholder(/Checkout Latency Sync/i).fill("E2E Imported Meeting");
+    await page.getByRole("button", { name: "Preview Transcript" }).click();
+    await expect(page.getByText(/Preview: 3 segments/i)).toBeVisible();
+    await page.getByRole("button", { name: "Confirm & Import" }).click();
+
+    await expect(page.getByRole("heading", { name: "E2E Imported Meeting" })).toBeVisible();
+    await expect(page.getByText("Simulated Playback")).toBeVisible();
+
+    // 10. Delete imported meeting with confirmation dialog
+    await page.getByLabel("Meeting options").click();
+    await page.getByRole("menuitem", { name: "Delete Meeting" }).click();
+    await page.getByRole("button", { name: "Delete Meeting" }).click();
+    await expect(page).toHaveURL(/\/meetings$/);
+    await expect(page.getByText("E2E Imported Meeting")).toHaveCount(0);
+  });
+});

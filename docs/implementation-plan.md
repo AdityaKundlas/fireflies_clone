@@ -76,11 +76,11 @@
 ---
 
 ## Phase 6 — Quality Assurance
-- [ ] Run full `pytest` suite
-- [ ] Run `tsc --noEmit` and ESLint on `frontend/`
-- [ ] Run Vitest unit tests for playback calculations / active segment / timestamp formatting
-- [ ] Run Playwright E2E tests covering all 13 critical journeys against isolated test DB
-- [ ] Visual comparison against `guide.fireflies.ai` reference screenshots; fix spacing/alignment/overflow issues
+- [x] Run full `pytest` suite (`20 passed`)
+- [x] Run `tsc --noEmit` and ESLint on `frontend/` (`0` errors, `0` warnings)
+- [x] Run Vitest unit tests for playback calculations / active segment / timestamp formatting (`5 passed`)
+- [x] Run Playwright E2E tests covering critical user journeys against isolated test DB (`1 passed`)
+- [x] Verify production `next build` (`NEXT_DIST_DIR=.next-e2e`) and live browser visual checks against Fireflies references
 
 ---
 

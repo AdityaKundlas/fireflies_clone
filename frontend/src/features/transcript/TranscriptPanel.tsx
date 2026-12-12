@@ -4,7 +4,7 @@ import { ArrowDownCircle, Bot, FileText } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePlayback } from "@/features/playback/PlaybackContext";
 import { findActiveSegment } from "@/features/playback/playbackUtils";
-import { collectTranscriptMatches } from "@/features/transcript/HighlightedText";
+import { collectTranscriptMatches } from "@/features/transcript/transcriptSearchUtils";
 import { TranscriptSearchBar } from "@/features/transcript/TranscriptSearchBar";
 import { TranscriptSegmentRow } from "@/features/transcript/TranscriptSegmentRow";
 import type { Bookmark, Participant, TranscriptSegment } from "@/types/api";
