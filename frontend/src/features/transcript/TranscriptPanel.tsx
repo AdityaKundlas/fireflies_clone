@@ -1,0 +1,270 @@
+"use client";
+
+import { ArrowDownCircle, Bot, FileText } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePlayback } from "@/features/playback/PlaybackContext";
+import { findActiveSegment } from "@/features/playback/playbackUtils";
+import { collectTranscriptMatches } from "@/features/transcript/HighlightedText";
+import { TranscriptSearchBar } from "@/features/transcript/TranscriptSearchBar";
+import { TranscriptSegmentRow } from "@/features/transcript/TranscriptSegmentRow";
+import type { Participant, TranscriptSegment } from "@/types/api";
+
+interface TranscriptPanelProps {
+  segments: TranscriptSegment[];
+  participants: Participant[];
+  selectedSpeakerId: number | null;
+  onSpeakerFilterChange: (participantId: number | null) => void;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
+  externalScrollTarget?: { segmentId?: number | null; timestampMs?: number | null; nonce: number } | null;
+}
+
+export function TranscriptPanel({
+  segments,
+  participants,
+  selectedSpeakerId,
+  onSpeakerFilterChange,
+  searchInputRef,
+  externalScrollTarget,
+}: TranscriptPanelProps) {
+  const { currentTimeMs, isPlaying, seekTo } = usePlayback();
+
+  const [tab, setTab] = useState<"transcript" | "askfred">("transcript");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeMatchIdx, setActiveMatchIdx] = useState(0);
+  const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
+
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const segmentRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const isProgrammaticScrollRef = useRef(false);
+  const programmaticTimerRef = useRef<number | null>(null);
+
+  const registerSegmentRef = useCallback(
+    (segmentId: number, el: HTMLDivElement | null) => {
+      if (el) {
+        segmentRefs.current.set(segmentId, el);
+      } else {
+        segmentRefs.current.delete(segmentId);
+      }
+    },
+    []
+  );
+
+  const visibleSegments = useMemo(() => {
+    if (selectedSpeakerId === null) return segments;
+    return segments.filter((s) => s.participant_id === selectedSpeakerId);
+  }, [segments, selectedSpeakerId]);
+
+  const activeSegment = useMemo(
+    () => findActiveSegment(segments, currentTimeMs),
+    [segments, currentTimeMs]
+  );
+
+  const searchHits = useMemo(
+    () => collectTranscriptMatches(visibleSegments, searchQuery),
+    [visibleSegments, searchQuery]
+  );
+
+  useEffect(() => {
+    setActiveMatchIdx(0);
+  }, [searchQuery, selectedSpeakerId]);
+
+  const activeHit =
+    searchHits.length > 0
+      ? searchHits[Math.min(activeMatchIdx, searchHits.length - 1)]
+      : null;
+
+  const scrollToSegmentId = useCallback((segmentId: number) => {
+    const targetEl = segmentRefs.current.get(segmentId);
+    if (!targetEl) return;
+
+    isProgrammaticScrollRef.current = true;
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+    }
+    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    programmaticTimerRef.current = window.setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+    }, 450);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (programmaticTimerRef.current !== null) {
+        window.clearTimeout(programmaticTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Auto-scroll active segment during playback when enabled
+  useEffect(() => {
+    if (!autoScrollEnabled || !activeSegment || tab !== "transcript") return;
+    if (!isPlaying) return;
+    scrollToSegmentId(activeSegment.id);
+  }, [activeSegment, autoScrollEnabled, isPlaying, scrollToSegmentId, tab]);
+
+  // Handle explicit external jumps (from summary points, chapters, or action items)
+  useEffect(() => {
+    if (!externalScrollTarget) return;
+    if (externalScrollTarget.segmentId) {
+      scrollToSegmentId(externalScrollTarget.segmentId);
+      return;
+    }
+    if (
+      externalScrollTarget.timestampMs !== undefined &&
+      externalScrollTarget.timestampMs !== null
+    ) {
+      const targetSeg = findActiveSegment(segments, externalScrollTarget.timestampMs);
+      if (targetSeg) {
+        scrollToSegmentId(targetSeg.id);
+      }
+    }
+  }, [externalScrollTarget, scrollToSegmentId, segments]);
+
+  const handleUserManualScroll = () => {
+    if (isProgrammaticScrollRef.current) return;
+    if (autoScrollEnabled) {
+      setAutoScrollEnabled(false);
+    }
+  };
+
+  const handleStepMatch = (delta: number) => {
+    if (searchHits.length === 0) return;
+    const nextIdx = (activeMatchIdx + delta + searchHits.length) % searchHits.length;
+    setActiveMatchIdx(nextIdx);
+    const hit = searchHits[nextIdx];
+    scrollToSegmentId(hit.segmentId);
+    seekTo(hit.startMs);
+  };
+
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
+      {/* Top Tabs */}
+      <div className="flex items-center justify-between border-b border-ff-border px-4">
+        <div className="flex items-center gap-5">
+          <button
+            type="button"
+            onClick={() => setTab("transcript")}
+            className={`inline-flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition-colors ${
+              tab === "transcript"
+                ? "border-ff-accent text-ff-accent"
+                : "border-transparent text-ff-textMuted hover:text-ff-text"
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Transcript ({visibleSegments.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("askfred")}
+            className={`inline-flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition-colors ${
+              tab === "askfred"
+                ? "border-ff-accent text-ff-accent"
+                : "border-transparent text-ff-textMuted hover:text-ff-text"
+            }`}
+          >
+            <Bot className="h-3.5 w-3.5" />
+            AskFred
+            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-ff-textMuted">
+              Soon
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {tab === "askfred" ? (
+        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ff-accentSoft text-ff-accent">
+            <Bot className="h-5 w-5" />
+          </div>
+          <h3 className="text-[14px] font-semibold text-ff-text">
+            AskFred AI Assistant — Coming Soon
+          </h3>
+          <p className="mt-1 max-w-sm text-xs leading-5 text-ff-textMuted">
+            Conversational meeting Q&amp;A is out of scope without an LLM API key. Use Transcript Search or Ctrl+K Global Search to locate any quote immediately.
+          </p>
+        </div>
+      ) : (
+        <>
+          <TranscriptSearchBar
+            inputRef={searchInputRef}
+            query={searchQuery}
+            onQueryChange={(q) => setSearchQuery(q)}
+            totalMatches={searchHits.length}
+            activeMatchIndex={activeMatchIdx}
+            onPrevMatch={() => handleStepMatch(-1)}
+            onNextMatch={() => handleStepMatch(1)}
+            participants={participants}
+            selectedSpeakerId={selectedSpeakerId}
+            onSpeakerFilterChange={onSpeakerFilterChange}
+          />
+
+          <div
+            ref={scrollContainerRef}
+            onWheel={handleUserManualScroll}
+            onTouchMove={handleUserManualScroll}
+            className="flex-1 overflow-y-auto px-3 py-3 space-y-1"
+          >
+            {visibleSegments.length === 0 ? (
+              <div className="py-12 text-center text-xs text-ff-textMuted">
+                {segments.length === 0
+                  ? "This meeting has no transcript segments yet."
+                  : "No transcript segments match the selected speaker filter."}
+              </div>
+            ) : searchQuery.trim() && searchHits.length === 0 ? (
+              <div className="space-y-2">
+                <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  No transcript matches found for &ldquo;{searchQuery}&rdquo;.
+                </div>
+                {visibleSegments.map((seg) => (
+                  <TranscriptSegmentRow
+                    key={seg.id}
+                    segment={seg}
+                    isActive={activeSegment?.id === seg.id}
+                    searchQuery=""
+                    isFocusedMatchSegment={false}
+                    focusedOccurrenceIndex={-1}
+                    onSeekSegment={(s) => seekTo(s.start_ms)}
+                    registerRef={registerSegmentRef}
+                  />
+                ))}
+              </div>
+            ) : (
+              visibleSegments.map((seg) => (
+                <TranscriptSegmentRow
+                  key={seg.id}
+                  segment={seg}
+                  isActive={activeSegment?.id === seg.id}
+                  searchQuery={searchQuery}
+                  isFocusedMatchSegment={activeHit?.segmentId === seg.id}
+                  focusedOccurrenceIndex={
+                    activeHit?.segmentId === seg.id ? activeHit.occurrenceInSegment : -1
+                  }
+                  onSeekSegment={(s) => seekTo(s.start_ms)}
+                  registerRef={registerSegmentRef}
+                />
+              ))
+            )}
+          </div>
+
+          {!autoScrollEnabled && (
+            <div className="pointer-events-none absolute bottom-4 left-0 right-0 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoScrollEnabled(true);
+                  if (activeSegment) {
+                    scrollToSegmentId(activeSegment.id);
+                  }
+                }}
+                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-ff-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-lg hover:bg-ff-accentHover transition-colors"
+              >
+                <ArrowDownCircle className="h-3.5 w-3.5" />
+                Follow Playback
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

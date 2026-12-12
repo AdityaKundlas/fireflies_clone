@@ -53,15 +53,15 @@
 
 ---
 
-## Phase 4 — Meeting Detail: Fireflies Notepad (`feat/transcript-workspace`, `feat/playback-controller`, `feat/meeting-intelligence`)
-- [ ] Implement Notepad header (breadcrumb, metadata, `⋯` menu, copy link, edit/delete)
-- [ ] Implement two-panel independently scrolling workspace + collapsible left utility rail
-- [ ] Implement `PlaybackContext` (authoritative `<audio>` clock + clearly labeled `Simulated Playback` fallback + `?t=ms` URL deep-link)
-- [ ] Implement `MediaPlayerBar` (Play/Pause, seek scrubber, `-15s`/`+15s`, speed `0.75x–2x`)
-- [ ] Implement bidirectional sync + auto-scroll with manual-scroll suspension & `Follow Playback` pill
-- [ ] Implement case-insensitive transcript search with safe React highlights, match counter (`1/N`), next/prev navigation
-- [ ] Implement inline transcript segment editing
-- [ ] Implement Summary panel (`Overview`, `Key Points`, `Decisions` with timestamp links), Chapters section, and optimistic Action Items CRUD
+## Phase 4 — Meeting Detail: Fireflies Notepad (`feature/development`)
+- [x] Implement Notepad header (breadcrumb, metadata, `⋯` menu, copy link, edit/delete, split/notes/transcript view modes)
+- [x] Implement two-panel independently scrolling workspace + collapsible left utility rail (`Index`, `Speakers`, `Info`)
+- [x] Implement `PlaybackContext` (authoritative `<audio>` clock + clearly labeled `Simulated Playback` fallback + `?t=ms` URL deep-link)
+- [x] Implement `MediaPlayerBar` (Play/Pause, seek scrubber, `-15s`/`+15s`, speed `0.75x–2x`)
+- [x] Implement bidirectional sync + auto-scroll with manual-scroll suspension & `Follow Playback` pill
+- [x] Implement case-insensitive transcript search with safe React highlights, match counter (`1/N`), next/prev navigation
+- [x] Implement inline transcript segment editing
+- [x] Implement Summary panel (`Overview`, `Key Points`, `Decisions` with timestamp links), Chapters section, and optimistic Action Items CRUD
 
 ---
 
