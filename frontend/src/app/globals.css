@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ff-bg: #ffffff;
+  --ff-surface: #ffffff;
+  --ff-surface-subtle: #fafafa;
+  --ff-surface-hover: #f3f4f6;
+  --ff-border: #e5e7eb;
+  --ff-accent: #6b4eff;
+  --ff-accent-hover: #5b3df5;
+  --ff-accent-soft: #f5f3ff;
+  --ff-accent-border: #ddd6fe;
+  --ff-text-primary: #151618;
+  --ff-text-secondary: #344054;
+  --ff-text-muted: #667085;
+  --ff-timestamp: #4f46e5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--ff-bg);
+  color: var(--ff-text-primary);
+  font-size: 14px;
+  line-height: 1.428571429;
+  -webkit-font-smoothing: antialiased;
+}
