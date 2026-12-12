@@ -45,7 +45,7 @@ function RailItem({ label, active, href, comingSoon, children }: NavIconProps) {
           <button
             type="button"
             onClick={() =>
-              showToast(`${label} is marked Coming Soon in this workspace.`, "info")
+              showToast(`${label} is coming soon.`, "info")
             }
             className={baseClass}
             aria-label={label}
@@ -117,7 +117,7 @@ export function SidebarRail() {
                     </div>
                   </div>
                   <span className="mt-2 inline-flex items-center rounded-full bg-ff-accentSoft px-2 py-0.5 text-[11px] font-medium text-ff-accent">
-                    Demo Workspace (No Auth)
+                    Personal Workspace
                   </span>
                 </div>
                 <div className="py-1">

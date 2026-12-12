@@ -27,7 +27,7 @@ export default function SettingsPage() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-ff-text">Aditya Kundlas</p>
-              <p className="truncate text-[11px] text-ff-textMuted">Demo Workspace</p>
+              <p className="truncate text-[11px] text-ff-textMuted">Personal Workspace</p>
             </div>
           </div>
 
@@ -86,11 +86,11 @@ export default function SettingsPage() {
                   Workspace Mode
                 </h1>
                 <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 border border-emerald-200">
-                  Shared Demo Workspace
+                  Personal Workspace
                 </span>
               </div>
               <p className="mt-2 text-xs leading-5 text-ff-textSecondary">
-                This Fireflies.ai post-meeting workspace opens directly with a default demo user without authentication. All edits to meetings, transcripts, summaries, chapters, and action items persist in SQLite.
+                You are signed in as Aditya Kundlas. All edits to meetings, transcripts, summaries, chapters, and action items are saved automatically to your workspace.
               </p>
             </div>
 
@@ -122,12 +122,12 @@ export default function SettingsPage() {
                   <h2 className="text-[14px] font-semibold text-ff-text">
                     Live Meeting Bots &amp; Auto-Join
                   </h2>
-                  <span className="rounded bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-ff-textMuted">
+                  <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-ff-textMuted">
                     Coming Soon
                   </span>
                 </div>
                 <p className="text-xs leading-5 text-ff-textMuted">
-                  Real-time speech-to-text, live meeting recording bots, and calendar auto-join are out of scope. Use Import Transcript (.txt / .json) from the Meetings Library to ingest transcripts.
+                  Automatic meeting bots and calendar auto-join are coming soon. Use Import Transcript (.txt / .json) from the Meetings Library to add meeting notes right away.
                 </p>
               </div>
             )}
@@ -138,12 +138,12 @@ export default function SettingsPage() {
                   <h2 className="text-[14px] font-semibold text-ff-text">
                     Summaries &amp; AskFred
                   </h2>
-                  <span className="rounded bg-ff-accentSoft px-2 py-0.5 text-[10px] font-semibold uppercase text-ff-accent">
-                    Extractive / Seeded
+                  <span className="rounded bg-ff-accentSoft px-2 py-0.5 text-[11px] font-semibold uppercase text-ff-accent">
+                    Extractive Mode
                   </span>
                 </div>
                 <p className="text-xs leading-5 text-ff-textMuted">
-                  Seeded meetings include curated summaries. Imported meetings generate a deterministic extractive summary grounded strictly in transcript turns without inventing facts.
+                  Existing meetings include curated summaries, and newly imported transcripts generate deterministic extractive summaries grounded strictly in speaker turns without inventing details.
                 </p>
               </div>
             )}

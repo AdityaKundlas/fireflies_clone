@@ -53,7 +53,7 @@ function GlobalSearchContent() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Search across all meeting transcripts (SQLite FTS5)..."
+                placeholder="Search across all meeting transcripts..."
                 className="h-10 w-full rounded-md border border-ff-border bg-ff-subtle pl-10 pr-9 text-sm text-ff-text focus:border-ff-accent focus:bg-white focus:outline-none"
               />
               {input && (
@@ -81,7 +81,7 @@ function GlobalSearchContent() {
             </div>
           ) : isError ? (
             <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center text-xs text-red-700">
-              Search request failed. Verify the FastAPI server is running.
+              Unable to load search results right now. Please try again.
             </div>
           ) : !data || data.results.length === 0 ? (
             <div className="rounded-lg border border-ff-border bg-white p-10 text-center text-xs text-ff-textMuted">
@@ -92,9 +92,6 @@ function GlobalSearchContent() {
               <div className="flex items-center justify-between text-xs text-ff-textMuted">
                 <span>
                   Found {data.total} matching {data.total === 1 ? "segment" : "segments"}
-                </span>
-                <span className="rounded bg-white border border-ff-border px-2 py-0.5 font-mono text-[11px]">
-                  {data.engine.toUpperCase()}
                 </span>
               </div>
 

@@ -73,7 +73,7 @@ export default function IntegrationsPage() {
                 No integrations connected yet
               </h2>
               <p className="mt-1 text-xs text-ff-textMuted">
-                Third-party OAuth integrations (CRM, Calendar, Zoom/Meet) are intentionally out of scope for this local workspace.
+                Third-party calendar, conferencing, and CRM integrations are coming soon.
               </p>
             </div>
           ) : (
@@ -126,7 +126,7 @@ export default function IntegrationsPage() {
                             <p className="text-[11px] text-ff-textMuted">{app.category}</p>
                           </div>
                         </div>
-                        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ff-textMuted">
+                        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ff-textMuted">
                           Coming Soon
                         </span>
                       </div>
@@ -138,7 +138,7 @@ export default function IntegrationsPage() {
                       type="button"
                       onClick={() =>
                         showToast(
-                          `${app.name} integration is Coming Soon (out of scope).`,
+                          `${app.name} integration is coming soon.`,
                           "info"
                         )
                       }

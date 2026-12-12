@@ -176,7 +176,7 @@ export function TranscriptPanel({
           >
             <Bot className="h-3.5 w-3.5" />
             AskFred
-            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-ff-textMuted">
+            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-ff-textMuted">
               Soon
             </span>
           </button>
@@ -192,7 +192,7 @@ export function TranscriptPanel({
             AskFred AI Assistant — Coming Soon
           </h3>
           <p className="mt-1 max-w-sm text-xs leading-5 text-ff-textMuted">
-            Conversational meeting Q&amp;A is out of scope without an LLM API key. Use Transcript Search or Ctrl+K Global Search to locate any quote immediately.
+            Interactive AI meeting Q&amp;A is coming soon. Use Transcript Search or Ctrl+K Global Search to jump directly to any quote or topic.
           </p>
         </div>
       ) : (

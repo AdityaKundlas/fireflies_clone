@@ -73,7 +73,7 @@ export function GlobalSearchDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded border border-ff-border px-1.5 py-0.5 font-mono text-[10px] text-ff-textMuted hover:bg-ff-hover"
+                className="rounded border border-ff-border px-1.5 py-0.5 font-mono text-[11px] text-ff-textMuted hover:bg-ff-hover"
               >
                 ESC
               </button>
@@ -83,8 +83,8 @@ export function GlobalSearchDialog({
           <div className="max-h-[56vh] overflow-y-auto">
             {!debouncedQuery.trim() ? (
               <div className="px-5 py-8 text-center text-xs text-ff-textMuted">
-                Type a keyword (e.g. <span className="font-medium text-ff-text">FTS5</span>,{" "}
-                <span className="font-medium text-ff-text">pagination</span>,{" "}
+                Type a keyword (e.g. <span className="font-medium text-ff-text">roadmap</span>,{" "}
+                <span className="font-medium text-ff-text">onboarding</span>,{" "}
                 <span className="font-medium text-ff-text">latency</span>) to search across all transcripts.
               </div>
             ) : isLoading ? (
@@ -107,9 +107,7 @@ export function GlobalSearchDialog({
                   <span>
                     {data.total} {data.total === 1 ? "match" : "matches"}
                   </span>
-                  <span className="uppercase tracking-wider">
-                    Engine: {data.engine}
-                  </span>
+                  <span>Transcript Search</span>
                 </div>
                 {data.results.map((item) => (
                   <button

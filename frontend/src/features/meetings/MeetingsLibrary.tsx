@@ -203,7 +203,7 @@ export function MeetingsLibrary() {
                 <p className="mt-1 max-w-md text-xs text-ff-textMuted">
                   {error instanceof Error
                     ? error.message
-                    : "Ensure the FastAPI backend is running on port 8000."}
+                    : "Please check your connection and try again."}
                 </p>
                 <button
                   type="button"

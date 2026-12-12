@@ -29,7 +29,7 @@ export function ChannelsSidebar({
   }[] = [
     { id: "my", label: "My Meetings", icon: Hash },
     { id: "all", label: "All Meetings", icon: Video },
-    { id: "uploads", label: "Uploads", icon: Upload, badge: "TXT/JSON" },
+    { id: "uploads", label: "Uploads", icon: Upload, badge: "NEW" },
     { id: "manual", label: "Manual Notes", icon: FolderKanban },
   ];
 
@@ -75,7 +75,7 @@ export function ChannelsSidebar({
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge && (
-                <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                   {item.badge}
                 </span>
               )}
@@ -86,7 +86,7 @@ export function ChannelsSidebar({
         <button
           type="button"
           onClick={() =>
-            showToast("Voice Agent live bots are Coming Soon (out of scope).", "info")
+            showToast("Voice Agent meetings are coming soon.", "info")
           }
           className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium text-ff-textMuted hover:bg-ff-hover transition-colors"
         >
@@ -94,7 +94,7 @@ export function ChannelsSidebar({
             <Bot className="h-4 w-4 shrink-0" />
             <span className="truncate">Voice Agent Meetings</span>
           </span>
-          <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-ff-textMuted">
+          <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-ff-textMuted">
             Soon
           </span>
         </button>
@@ -107,7 +107,7 @@ export function ChannelsSidebar({
           </div>
           <div className="mt-1 rounded-lg border border-dashed border-ff-border bg-ff-subtle p-3 text-center">
             <p className="text-xs text-ff-textMuted">
-              Team channels &amp; permissions are Coming Soon in multi-user mode.
+              Shared team channels are coming soon.
             </p>
           </div>
         </div>

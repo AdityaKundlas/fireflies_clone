@@ -7,7 +7,7 @@ interface AvatarBadgeProps {
 }
 
 export function AvatarBadge({ name, color, size = "md" }: AvatarBadgeProps) {
-  const dims = size === "sm" ? "h-6 w-6 text-[10px]" : "h-7 w-7 text-[11px]";
+  const dims = size === "sm" ? "h-6 w-6 text-[11px]" : "h-7 w-7 text-[11px]";
   return (
     <span
       title={name}

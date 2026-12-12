@@ -39,7 +39,7 @@ export function TopHeaderBar({
           >
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden lg:inline-block rounded border border-ff-border bg-white px-1.5 py-0.5 font-mono text-[10px] text-ff-textMuted">
+            <kbd className="hidden lg:inline-block rounded border border-ff-border bg-white px-1.5 py-0.5 font-mono text-[11px] text-ff-textMuted">
               Ctrl K
             </kbd>
           </button>
@@ -54,15 +54,10 @@ export function TopHeaderBar({
           </Link>
         )}
 
-        <span className="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 border border-emerald-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Demo Workspace
-        </span>
-
         <button
           type="button"
           onClick={() =>
-            showToast("All seeded and imported meetings are synced locally.", "info")
+            showToast("All workspace meetings are up to date.", "info")
           }
           aria-label="Notifications"
           className="flex h-8 w-8 items-center justify-center rounded-md text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
@@ -110,7 +105,7 @@ export function TopHeaderBar({
                 <DropdownMenu.Item
                   onSelect={() =>
                     showToast(
-                      "Live meeting recording bots are out of scope in this demo.",
+                      "Live meeting capture is coming soon. Use Import Transcript to add notes now.",
                       "info"
                     )
                   }
@@ -120,7 +115,7 @@ export function TopHeaderBar({
                     <FileText className="h-4 w-4" />
                     <span>Add to live meeting</span>
                   </span>
-                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium">
+                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium">
                     Soon
                   </span>
                 </DropdownMenu.Item>

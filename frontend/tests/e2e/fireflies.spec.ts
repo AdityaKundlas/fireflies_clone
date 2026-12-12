@@ -191,4 +191,40 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     await expect(page.getByRole("dialog").getByText(/00:23/)).toBeVisible();
     await page.keyboard.press("Escape");
   });
+
+  test("deduplicates toast notifications, avoids player overlap, and uses natural product copy", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/meetings/1");
+
+    const shareBtn = page.getByRole("button", { name: "Share meeting" });
+    await shareBtn.click();
+    await shareBtn.click();
+    await shareBtn.click();
+
+    const toasts = page.locator("div[role='status']");
+    await expect(toasts).toHaveCount(1);
+    await expect(toasts.first()).toContainText("Team sharing & permissions are coming soon.");
+
+    // Toast sits above MediaPlayerBar without overlap
+    const toastBox = await toasts.first().boundingBox();
+    const playerBox = await page
+      .locator("footer", { hasText: /Play|00:/ })
+      .or(page.getByRole("button", { name: "Play meeting" }).locator("xpath=ancestor::div[contains(@class,'border-t')]"))
+      .first()
+      .boundingBox();
+    expect(toastBox).not.toBeNull();
+    expect(playerBox).not.toBeNull();
+    if (toastBox && playerBox) {
+      expect(toastBox.y + toastBox.height).toBeLessThanOrEqual(playerBox.y + 1);
+    }
+
+    await page.goto("/settings");
+    await expect(page.getByText("Personal Workspace").first()).toBeVisible();
+    await expect(page.getByText(/Demo Workspace|SQLite|out of scope/i)).toHaveCount(0);
+
+    await page.goto("/integrations");
+    await expect(page.getByText(/out of scope/i)).toHaveCount(0);
+  });
 });

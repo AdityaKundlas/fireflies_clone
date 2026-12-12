@@ -91,7 +91,7 @@ export function MeetingRow({
             {meeting.media_url && (
               <span
                 title="Includes sample audio track"
-                className="inline-flex shrink-0 items-center gap-1 rounded bg-ff-accentSoft px-1.5 py-0.5 text-[10px] font-medium text-ff-accent"
+                className="inline-flex shrink-0 items-center gap-1 rounded bg-ff-accentSoft px-1.5 py-0.5 text-[11px] font-medium text-ff-accent"
               >
                 <Volume2 className="h-3 w-3" />
                 Audio
@@ -140,13 +140,13 @@ export function MeetingRow({
               key={p.id}
               title={p.name}
               style={{ backgroundColor: p.avatar_color || "#6B4EFF" }}
-              className="flex h-6 w-6 items-center justify-center rounded-md border border-white text-[10px] font-semibold text-white"
+              className="flex h-6 w-6 items-center justify-center rounded-md border border-white text-[11px] font-semibold text-white"
             >
               {p.name.slice(0, 1).toUpperCase()}
             </span>
           ))}
           {meeting.participants.length > 3 && (
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white bg-gray-200 text-[10px] font-semibold text-ff-textSecondary">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white bg-gray-200 text-[11px] font-semibold text-ff-textSecondary">
               +{meeting.participants.length - 3}
             </span>
           )}

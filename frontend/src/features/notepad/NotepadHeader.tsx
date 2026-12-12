@@ -254,7 +254,7 @@ export function NotepadHeader({
             aria-label="Share meeting"
             onClick={() =>
               showToast(
-                "Team sharing & permissions are Coming Soon (public demo workspace).",
+                "Team sharing & permissions are coming soon.",
                 "info"
               )
             }

@@ -72,7 +72,7 @@ export function MeetingsFilterBar({
             {(
               [
                 { value: "", label: "All" },
-                { value: "seeded", label: "Seeded" },
+                { value: "seeded", label: "Recorded" },
                 { value: "imported", label: "Uploads" },
                 { value: "manual", label: "Manual" },
               ] as const
@@ -106,14 +106,14 @@ export function MeetingsFilterBar({
               <Filter className="h-3.5 w-3.5" />
               <span>Filters</span>
               {activeFilterCount > 0 && (
-                <span className="rounded-full bg-ff-accent px-1.5 py-0.2 text-[10px] font-semibold text-white">
+                <span className="rounded-full bg-ff-accent px-1.5 py-0.2 text-[11px] font-semibold text-white">
                   {activeFilterCount}
                 </span>
               )}
             </button>
 
             {popoverOpen && (
-              <div className="fixed sm:absolute left-16 sm:left-0 top-28 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[430px] max-w-[calc(100vw-4.5rem)] flex-col sm:flex-row overflow-hidden rounded-lg border border-ff-border bg-white shadow-xl">
+              <div className="fixed sm:absolute left-16 sm:left-0 top-36 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[430px] max-w-[calc(100vw-4.5rem)] flex-col sm:flex-row overflow-hidden rounded-lg border border-ff-border bg-white shadow-xl">
                 <div className="w-full sm:w-36 shrink-0 border-b sm:border-b-0 sm:border-r border-ff-border bg-ff-subtle p-2 flex flex-col justify-between">
                   <div className="grid grid-cols-2 sm:grid-cols-1 gap-1 sm:space-y-0.5">
                     {(
@@ -256,7 +256,7 @@ export function MeetingsFilterBar({
                       {(
                         [
                           { val: "", label: "All Sources" },
-                          { val: "seeded", label: "Seeded Workspace" },
+                          { val: "seeded", label: "Recorded Meetings" },
                           { val: "imported", label: "Uploaded / Imported" },
                           { val: "manual", label: "Created Manually" },
                         ] as const
