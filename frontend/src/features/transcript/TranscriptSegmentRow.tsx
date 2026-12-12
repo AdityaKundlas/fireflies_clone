@@ -106,7 +106,9 @@ export function TranscriptSegmentRow({
             {!editing && (
               <div
                 className={`flex items-center gap-0.5 transition-opacity ${
-                  bookmark ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                  bookmark
+                    ? "opacity-100"
+                    : "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                 }`}
               >
                 <button

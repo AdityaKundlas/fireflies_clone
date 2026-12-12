@@ -157,7 +157,7 @@ export function MeetingRow({
             <button
               type="button"
               aria-label={`Meeting options for ${meeting.title}`}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ff-textMuted opacity-80 group-hover:opacity-100 hover:bg-ff-hover hover:text-ff-text transition-opacity"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ff-textMuted opacity-100 md:opacity-80 md:group-hover:opacity-100 md:group-focus-within:opacity-100 hover:bg-ff-hover hover:text-ff-text transition-opacity"
             >
               <MoreHorizontal className="h-4 w-4" />
             </button>
@@ -176,6 +176,13 @@ export function MeetingRow({
                   <FileText className="h-3.5 w-3.5" />
                   <span>Open Notepad</span>
                 </Link>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() => onInspectDetails(meeting)}
+                className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-[13px] text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+                <span>Quick Details</span>
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={handleCopyLink}

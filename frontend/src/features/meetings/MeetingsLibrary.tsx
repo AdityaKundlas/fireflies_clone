@@ -284,30 +284,30 @@ export function MeetingsLibrary() {
 
           {/* Pagination Footer */}
           {data && data.total > 0 && (
-            <div className="flex items-center justify-between border-t border-ff-border bg-white px-5 py-2.5 text-xs text-ff-textMuted">
-              <span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ff-border bg-white px-3 sm:px-5 py-2.5 text-xs text-ff-textMuted">
+              <span className="whitespace-nowrap">
                 Showing {(data.page - 1) * data.limit + 1}–
                 {Math.min(data.page * data.limit, data.total)} of {data.total} meetings
                 {isFetching && !isLoading ? " · Updating..." : ""}
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   disabled={data.page <= 1}
                   onClick={() => updateParams({ page: String(data.page - 1) })}
-                  className="inline-flex h-7 items-center gap-1 rounded border border-ff-border px-2 text-ff-textSecondary hover:bg-ff-hover disabled:opacity-40"
+                  className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded border border-ff-border px-2 text-ff-textSecondary hover:bg-ff-hover disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   Prev
                 </button>
-                <span className="px-2 tabular-nums">
+                <span className="px-2 tabular-nums whitespace-nowrap">
                   Page {data.page} of {data.total_pages}
                 </span>
                 <button
                   type="button"
                   disabled={data.page >= data.total_pages}
                   onClick={() => updateParams({ page: String(data.page + 1) })}
-                  className="inline-flex h-7 items-center gap-1 rounded border border-ff-border px-2 text-ff-textSecondary hover:bg-ff-hover disabled:opacity-40"
+                  className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded border border-ff-border px-2 text-ff-textSecondary hover:bg-ff-hover disabled:opacity-40"
                 >
                   Next
                   <ChevronRight className="h-3.5 w-3.5" />

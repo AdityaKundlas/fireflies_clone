@@ -64,7 +64,7 @@ export function MeetingsFilterBar({
     (sort !== "newest" ? 1 : 0);
 
   return (
-    <div className="border-b border-ff-border bg-white px-5 py-3">
+    <div className="border-b border-ff-border bg-white px-3 sm:px-5 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
           {/* Quick Source Pills */}
@@ -81,7 +81,7 @@ export function MeetingsFilterBar({
                 key={tab.label}
                 type="button"
                 onClick={() => onSourceTypeChange(tab.value)}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`rounded px-2 sm:px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   sourceType === tab.value
                     ? "bg-white text-ff-accent shadow-sm"
                     : "text-ff-textSecondary hover:text-ff-text"
@@ -113,9 +113,9 @@ export function MeetingsFilterBar({
             </button>
 
             {popoverOpen && (
-              <div className="absolute left-0 top-10 z-40 flex w-[360px] sm:w-[430px] overflow-hidden rounded-lg border border-ff-border bg-white shadow-xl">
-                <div className="w-36 shrink-0 border-r border-ff-border bg-ff-subtle p-2 flex flex-col justify-between">
-                  <div className="space-y-0.5">
+              <div className="fixed sm:absolute left-16 sm:left-0 top-28 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[430px] max-w-[calc(100vw-4.5rem)] flex-col sm:flex-row overflow-hidden rounded-lg border border-ff-border bg-white shadow-xl">
+                <div className="w-full sm:w-36 shrink-0 border-b sm:border-b-0 sm:border-r border-ff-border bg-ff-subtle p-2 flex flex-col justify-between">
+                  <div className="grid grid-cols-2 sm:grid-cols-1 gap-1 sm:space-y-0.5">
                     {(
                       [
                         { id: "participant", label: "Participants", icon: User },

@@ -148,4 +148,47 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
       await expect(page.getByRole("button", { name: "Play meeting" })).toBeVisible();
     });
   });
+
+  test("maintains responsive layouts without overflow at 390, 768, 1024, 1440, and 1920px", async ({
+    page,
+  }) => {
+    const widths = [390, 768, 1024, 1440, 1920];
+
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+
+      await page.goto("/meetings");
+      await expect(page.getByRole("heading", { name: "Meetings" })).toBeVisible();
+      const libOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(libOverflow, `Overflow on /meetings at ${width}px`).toBe(false);
+
+      if (width <= 768) {
+        await page.getByRole("button", { name: "Filters", exact: true }).click();
+        const popoverOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth
+        );
+        expect(popoverOverflow, `Filters popover overflow at ${width}px`).toBe(false);
+        await page.getByRole("button", { name: "Filters", exact: true }).click();
+      }
+
+      await page.goto("/meetings/1");
+      await expect(page.getByRole("button", { name: "Play meeting" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Bookmark current moment" })).toBeVisible();
+      const notepadOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(notepadOverflow, `Overflow on /meetings/1 at ${width}px`).toBe(false);
+    }
+
+    // Mobile Tools sheet provides access to chapters, bookmarks, and speakers at 390px
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/meetings/1");
+    await page.getByRole("button", { name: /Chapters, bookmarks, speakers/i }).click();
+    await expect(page.getByRole("heading", { name: "Meeting Insights & Tools" })).toBeVisible();
+    await page.getByRole("button", { name: /Bookmarks/i }).click();
+    await expect(page.getByRole("dialog").getByText(/00:23/)).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
 });

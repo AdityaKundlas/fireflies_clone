@@ -40,43 +40,61 @@ export function MediaPlayerBar({
     setPlaybackRate(nextRate);
   };
 
+  const modeBadge =
+    mode === "audio" ? (
+      <span
+        title="Real HTML5 audio playback"
+        className="inline-flex items-center gap-1 rounded-full bg-ff-accentSoft px-2 py-0.5 text-[11px] font-medium text-ff-accent"
+      >
+        <Volume2 className="h-3 w-3 shrink-0" />
+        Audio
+      </span>
+    ) : (
+      <span
+        title="No audio file attached — clock runs in simulated playback mode"
+        className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 whitespace-nowrap"
+      >
+        <Waves className="h-3 w-3 shrink-0" />
+        <span>Simulated Playback</span>
+      </span>
+    );
+
   return (
     <footer
       aria-label="Media Player"
-      className="flex h-16 shrink-0 items-center justify-between gap-4 border-t border-ff-border bg-white px-4 sm:px-6 select-none"
+      className="flex flex-col sm:flex-row sm:h-16 shrink-0 items-stretch sm:items-center justify-between gap-2 sm:gap-4 border-t border-ff-border bg-white px-3 py-2 sm:px-6 sm:py-0 select-none"
     >
-      {/* Left: Time & Mode Label */}
-      <div className="flex items-center gap-3 min-w-[140px]">
-        <span className="font-mono text-xs font-medium text-ff-textSecondary tabular-nums">
-          {formatMsToTimestamp(currentTimeMs)} / {formatMsToTimestamp(durationMs)}
-        </span>
+      {/* Left (Desktop) / Top Row (Mobile): Time, Mode, and Mobile Bookmark */}
+      <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:min-w-[160px]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-xs font-medium text-ff-textSecondary tabular-nums whitespace-nowrap">
+            {formatMsToTimestamp(currentTimeMs)} / {formatMsToTimestamp(durationMs)}
+          </span>
+          {modeBadge}
+        </div>
 
-        {mode === "audio" ? (
-          <span
-            title="Real HTML5 audio playback"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-ff-accentSoft px-2 py-0.5 text-[11px] font-medium text-ff-accent"
+        {onBookmarkCurrent && (
+          <button
+            type="button"
+            onClick={onBookmarkCurrent}
+            title="Bookmark current transcript segment"
+            aria-label="Bookmark current moment"
+            className="sm:hidden inline-flex h-7 items-center gap-1 rounded-md border border-ff-border bg-white px-2 text-xs font-medium text-ff-textSecondary hover:border-ff-accentBorder hover:text-ff-accent"
           >
-            <Volume2 className="h-3 w-3" />
-            Audio
-          </span>
-        ) : (
-          <span
-            title="No audio file attached — clock runs in simulated playback mode"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800"
-          >
-            <Waves className="h-3 w-3" />
-            Simulated Playback
-          </span>
+            <BookmarkIcon className="h-3.5 w-3.5" />
+            <span>Bookmark</span>
+          </button>
         )}
       </div>
 
-      {/* Center: Transport + Seek Scrubber */}
-      <div className="flex flex-1 max-w-2xl items-center gap-3">
+      {/* Center (Desktop) / Bottom Row (Mobile): Transport + Seek Scrubber */}
+      <div className="flex flex-1 min-w-0 max-w-2xl items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={cycleRate}
           title="Change playback speed"
-          className="h-7 min-w-[42px] rounded border border-ff-border bg-ff-subtle px-1.5 font-mono text-[11px] font-semibold text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+          aria-label={`Playback speed ${playbackRate}x`}
+          className="h-7 min-w-[40px] shrink-0 rounded border border-ff-border bg-ff-subtle px-1.5 font-mono text-[11px] font-semibold text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
         >
           {playbackRate}x
         </button>
@@ -86,10 +104,9 @@ export function MediaPlayerBar({
           onClick={() => skipBy(-15000)}
           title="Rewind 15 seconds"
           aria-label="Rewind 15 seconds"
-          className="relative flex h-8 w-8 items-center justify-center rounded-md text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
         >
           <RotateCcw className="h-4 w-4" />
-          <span className="sr-only">-15s</span>
         </button>
 
         <button
@@ -111,13 +128,12 @@ export function MediaPlayerBar({
           onClick={() => skipBy(15000)}
           title="Forward 15 seconds"
           aria-label="Forward 15 seconds"
-          className="relative flex h-8 w-8 items-center justify-center rounded-md text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
         >
           <RotateCw className="h-4 w-4" />
-          <span className="sr-only">+15s</span>
         </button>
 
-        <div className="relative flex flex-1 items-center">
+        <div className="relative flex flex-1 min-w-0 items-center">
           <input
             type="range"
             min={0}
@@ -134,8 +150,8 @@ export function MediaPlayerBar({
         </div>
       </div>
 
-      {/* Right: Quick Bookmark Marker + Keyboard Hint */}
-      <div className="flex items-center gap-2.5 text-[11px] text-ff-textMuted">
+      {/* Right (Desktop): Quick Bookmark Marker + Keyboard Hint */}
+      <div className="hidden sm:flex items-center gap-2.5 text-[11px] text-ff-textMuted shrink-0">
         {onBookmarkCurrent && (
           <button
             type="button"
@@ -148,7 +164,7 @@ export function MediaPlayerBar({
             <span className="hidden md:inline">Bookmark</span>
           </button>
         )}
-        <span className="hidden lg:inline">Space: Play/Pause</span>
+        <span className="hidden lg:inline whitespace-nowrap">Space: Play/Pause</span>
       </div>
     </footer>
   );

@@ -40,7 +40,7 @@ export function ChannelsSidebar({
   return (
     <aside
       aria-label="Meetings Channels"
-      className="hidden md:flex w-[250px] shrink-0 flex-col border-r border-ff-border bg-white"
+      className="hidden lg:flex w-[250px] shrink-0 flex-col border-r border-ff-border bg-white"
     >
       <div className="flex h-14 items-center px-3 border-b border-ff-border">
         <div className="relative w-full">

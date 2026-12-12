@@ -55,8 +55,31 @@ export default function SettingsPage() {
           </nav>
         </aside>
 
-        <main className="flex-1 overflow-y-auto px-6 py-8">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="mx-auto max-w-[612px] space-y-5">
+            {/* Mobile Section Switcher (< md) */}
+            <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-1">
+              {(
+                [
+                  { id: "appearance", label: "Appearance" },
+                  { id: "recording", label: "Recording & Privacy" },
+                  { id: "ai", label: "AI Settings" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSection(item.id)}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium ${
+                    section === item.id
+                      ? "border-ff-accentBorder bg-ff-accentSoft text-ff-accent"
+                      : "border-ff-border bg-white text-ff-textSecondary"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <div className="rounded-lg border border-ff-border bg-white p-5">
               <div className="flex items-center justify-between">
                 <h1 className="text-[16px] font-semibold text-ff-text">

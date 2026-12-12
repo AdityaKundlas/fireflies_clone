@@ -12,7 +12,10 @@ import { ChaptersSection } from "@/features/chapters/ChaptersSection";
 import { DeleteMeetingDialog } from "@/features/meetings/DeleteMeetingDialog";
 import { EditMeetingDialog } from "@/features/meetings/EditMeetingDialog";
 import { NotepadHeader, type NotepadPanelMode } from "@/features/notepad/NotepadHeader";
-import { NotepadUtilityRail } from "@/features/notepad/NotepadUtilityRail";
+import {
+  MobileUtilitySheet,
+  NotepadUtilityRail,
+} from "@/features/notepad/NotepadUtilityRail";
 import { MediaPlayerBar } from "@/features/playback/MediaPlayerBar";
 import { PlaybackProvider, usePlayback } from "@/features/playback/PlaybackContext";
 import {
@@ -73,6 +76,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
 
   const [panelMode, setPanelMode] = useState<NotepadPanelMode>("split");
   const [selectedSpeakerId, setSelectedSpeakerId] = useState<number | null>(null);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmRegenOpen, setConfirmRegenOpen] = useState(false);
@@ -191,6 +195,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
         onEditMetadata={() => setEditOpen(true)}
         onDeleteMeeting={() => setDeleteOpen(true)}
         onRegenerateSummary={() => regenMutation.mutate(false)}
+        onOpenMobileTools={() => setMobileToolsOpen(true)}
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -317,6 +322,16 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
       </div>
 
       <MediaPlayerBar onBookmarkCurrent={handleBookmarkCurrent} />
+
+      <MobileUtilitySheet
+        open={mobileToolsOpen}
+        onOpenChange={setMobileToolsOpen}
+        meeting={meeting}
+        segments={segments}
+        selectedSpeakerId={selectedSpeakerId}
+        onSelectSpeakerFilter={setSelectedSpeakerId}
+        onJumpToSegment={handleJumpToSegment}
+      />
 
       <EditMeetingDialog
         meeting={meetingListItemShape}
