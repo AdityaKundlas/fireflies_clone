@@ -306,4 +306,74 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     expect(mobileOverflow).toBe(false);
     await expect(page.getByLabel("Ask anything about this meeting")).toBeVisible();
   });
+
+  test("handles invalid meeting route and audio load fallback gracefully", async ({ page }) => {
+    // 1. Non-numeric meeting ID shows explicit invalid link state without a broken Retry button
+    await page.goto("/meetings/not-a-valid-id");
+    await expect(page.getByRole("heading", { name: "Invalid meeting link" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Back to Meetings" })).toBeVisible();
+
+    // 2. Audio load failure switches MediaPlayerBar seamlessly to Simulated Playback
+    await page.route("**/audio/*.wav", (route) => route.abort());
+    await page.goto("/meetings/1");
+    await expect(page.getByRole("button", { name: "Play meeting" })).toBeVisible();
+    await page.getByRole("button", { name: "Play meeting" }).click();
+    await expect(page.getByText("Simulated Playback")).toBeVisible();
+    await page.waitForTimeout(1200);
+    await page.getByRole("button", { name: "Pause playback" }).click();
+    await expect(page.getByText(/00:0[1-9]\s*\/\s*01:30/)).toBeVisible();
+  });
+
+  test("filters local calendar dates accurately across Asia/Kolkata and America/New_York", async ({
+    browser,
+  }) => {
+    const cases = [
+      {
+        timezoneId: "Asia/Kolkata",
+        localDateTime: "2026-12-12T01:00", // Dec 11 19:30 UTC (previous UTC day!)
+        title: "IST Early Morning Sync",
+      },
+      {
+        timezoneId: "America/New_York",
+        localDateTime: "2026-12-12T22:30", // Dec 13 03:30 UTC (next UTC day!)
+        title: "NYC Late Evening Sync",
+      },
+    ];
+
+    for (const tc of cases) {
+      const ctx = await browser.newContext({ timezoneId: tc.timezoneId });
+      const tzPage = await ctx.newPage();
+
+      await tzPage.goto("/meetings");
+      await tzPage.getByRole("button", { name: /Capture/i }).click();
+      await tzPage.getByRole("menuitem", { name: /Create Manual Meeting/i }).click();
+      await tzPage.getByPlaceholder(/Backend Architecture Sync/i).fill(tc.title);
+      await tzPage.locator('input[type="datetime-local"]').fill(tc.localDateTime);
+      await tzPage.getByRole("button", { name: "Create Meeting" }).click();
+      await expect(tzPage.getByRole("heading", { name: tc.title })).toBeVisible();
+
+      // Filter strictly to local calendar day 2026-12-12 and verify URL persistence on reload
+      await tzPage.goto("/meetings");
+      await tzPage.getByRole("button", { name: "Filters", exact: true }).click();
+      await tzPage.getByRole("button", { name: "Date Range" }).click();
+      await tzPage.locator('input[type="date"]').nth(0).fill("2026-12-12");
+      await tzPage.locator('input[type="date"]').nth(1).fill("2026-12-12");
+
+      await expect(tzPage).toHaveURL(/date_from=2026-12-12/);
+      await expect(tzPage).toHaveURL(/date_to=2026-12-12/);
+      await expect(tzPage.getByText(tc.title)).toBeVisible();
+
+      await tzPage.reload();
+      await expect(tzPage.getByText(tc.title)).toBeVisible();
+
+      // Clean up created meeting
+      await tzPage.getByLabel(`Meeting options for ${tc.title}`).click();
+      await tzPage.getByRole("menuitem", { name: "Delete" }).click();
+      await tzPage.getByRole("button", { name: "Delete Meeting" }).click();
+      await expect(tzPage.getByText(tc.title)).toHaveCount(0);
+
+      await ctx.close();
+    }
+  });
 });

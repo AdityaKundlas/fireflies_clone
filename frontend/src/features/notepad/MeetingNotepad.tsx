@@ -401,11 +401,31 @@ export function MeetingNotepad({ meetingId }: { meetingId: number }) {
     [searchParams]
   );
 
+  const isValidMeetingId = Number.isInteger(meetingId) && meetingId > 0;
+
   const { data: meeting, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["meeting", meetingId],
     queryFn: () => api.getMeeting(meetingId),
-    enabled: Number.isFinite(meetingId) && meetingId > 0,
+    enabled: isValidMeetingId,
   });
+
+  if (!isValidMeetingId) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center bg-white">
+        <AlertCircle className="h-9 w-9 text-red-500 mb-3" />
+        <h1 className="text-[16px] font-semibold text-ff-text">Invalid meeting link</h1>
+        <p className="mt-1 max-w-md text-xs text-ff-textMuted">
+          The requested meeting identifier is not valid.
+        </p>
+        <Link
+          href="/meetings"
+          className="mt-4 inline-flex h-8 items-center rounded-md bg-ff-accent px-3.5 text-xs font-medium text-white hover:bg-ff-accentHover"
+        >
+          Back to Meetings
+        </Link>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

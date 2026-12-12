@@ -8,7 +8,8 @@ export default async function MeetingDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const meetingId = Number.parseInt(id, 10);
+  const trimmedId = id.trim();
+  const meetingId = /^\d+$/.test(trimmedId) ? Number.parseInt(trimmedId, 10) : Number.NaN;
 
   return (
     <AppShell>

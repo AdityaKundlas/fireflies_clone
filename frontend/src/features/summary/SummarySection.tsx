@@ -42,11 +42,9 @@ export function SummarySection({
 
   const saveMutation = useMutation({
     mutationFn: () => api.updateSummary(meetingId, { overview: overviewDraft }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(["meeting", meetingId], (prev: unknown) =>
-        prev && typeof prev === "object" ? { ...prev, summary: updated } : prev
-      );
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["meeting", meetingId] });
+      queryClient.invalidateQueries({ queryKey: ["meetings"] });
       setEditing(false);
       showToast("Summary notes saved.", "success");
     },

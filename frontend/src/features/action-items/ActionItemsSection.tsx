@@ -6,6 +6,7 @@ import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatMsToTimestamp } from "@/lib/format";
 import { usePlayback } from "@/features/playback/PlaybackContext";
+import { findActiveSegment } from "@/features/playback/playbackUtils";
 import { useToast } from "@/providers/ToastProvider";
 import type { ActionItem, MeetingDetail, Participant, TranscriptSegment } from "@/types/api";
 
@@ -41,9 +42,7 @@ export function ActionItemsSection({
 
   const createMutation = useMutation({
     mutationFn: () => {
-      const currentSeg = segments.find(
-        (s) => currentTimeMs >= s.start_ms && currentTimeMs < s.end_ms
-      );
+      const currentSeg = findActiveSegment(segments, currentTimeMs);
       return api.createActionItem(meetingId, {
         description: newDesc.trim(),
         assignee_id: newAssigneeId ? Number(newAssigneeId) : null,

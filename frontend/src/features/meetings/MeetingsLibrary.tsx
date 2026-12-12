@@ -3,11 +3,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronLeft, ChevronRight, RefreshCw, Upload, Video } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopHeaderBar } from "@/components/layout/TopHeaderBar";
 import { useDebounce } from "@/hooks/useDebounce";
 import { api } from "@/lib/api";
-import { getDateGroupKey } from "@/lib/format";
+import {
+  getDateGroupKey,
+  localDateInputToEndUtcIso,
+  localDateInputToStartUtcIso,
+} from "@/lib/format";
 import { ChannelsSidebar, type ChannelView } from "@/features/meetings/ChannelsSidebar";
 import { CreateMeetingDialog } from "@/features/meetings/CreateMeetingDialog";
 import { DeleteMeetingDialog } from "@/features/meetings/DeleteMeetingDialog";
@@ -41,13 +45,16 @@ export function MeetingsLibrary() {
   const [deletingMeeting, setDeletingMeeting] = useState<MeetingListItem | null>(null);
   const [detailsMeeting, setDetailsMeeting] = useState<MeetingListItem | null>(null);
 
+  const latestQueryRef = useRef(searchParams.toString());
+
   useEffect(() => {
+    latestQueryRef.current = searchParams.toString();
     setSearchInput(urlQ);
-  }, [urlQ]);
+  }, [searchParams, urlQ]);
 
   const updateParams = useCallback(
     (patch: Record<string, string | null>) => {
-      const next = new URLSearchParams(searchParams.toString());
+      const next = new URLSearchParams(latestQueryRef.current);
       for (const [k, v] of Object.entries(patch)) {
         if (!v) {
           next.delete(k);
@@ -56,9 +63,10 @@ export function MeetingsLibrary() {
         }
       }
       const qs = next.toString();
+      latestQueryRef.current = qs;
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [pathname, router, searchParams]
+    [pathname, router]
   );
 
   // Sync debounced title search to URL
@@ -101,8 +109,8 @@ export function MeetingsLibrary() {
       api.listMeetings({
         q: urlQ || undefined,
         participant: urlParticipant || undefined,
-        date_from: urlDateFrom ? `${urlDateFrom}T00:00:00Z` : undefined,
-        date_to: urlDateTo ? `${urlDateTo}T23:59:59Z` : undefined,
+        date_from: urlDateFrom ? localDateInputToStartUtcIso(urlDateFrom) : undefined,
+        date_to: urlDateTo ? localDateInputToEndUtcIso(urlDateTo) : undefined,
         source_type: urlSource || undefined,
         sort: urlSort,
         page: urlPage,
@@ -160,13 +168,12 @@ export function MeetingsLibrary() {
             }
             dateFrom={urlDateFrom}
             dateTo={urlDateTo}
-            onDateRangeChange={(from, to) =>
-              updateParams({
-                date_from: from || null,
-                date_to: to || null,
-                page: null,
-              })
-            }
+            onDateRangeChange={(from, to) => {
+              const patch: Record<string, string | null> = { page: null };
+              if (from !== undefined) patch.date_from = from || null;
+              if (to !== undefined) patch.date_to = to || null;
+              updateParams(patch);
+            }}
             sourceType={urlSource}
             onSourceTypeChange={(val) =>
               updateParams({ source_type: val || null, page: null })
@@ -177,6 +184,7 @@ export function MeetingsLibrary() {
             }
             onClearAll={() => {
               setSearchInput("");
+              latestQueryRef.current = "";
               router.replace(pathname, { scroll: false });
             }}
           />

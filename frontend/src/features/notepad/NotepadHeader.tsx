@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { copyToClipboard } from "@/lib/clipboard";
 import { usePlayback } from "@/features/playback/PlaybackContext";
 import { useToast } from "@/providers/ToastProvider";
 import type { MeetingDetail } from "@/types/api";
@@ -46,8 +47,13 @@ export function NotepadHeader({
 
   const handleCopyTimestampLink = async () => {
     const url = `${window.location.origin}/meetings/${meeting.id}?t=${Math.round(currentTimeMs)}`;
-    await navigator.clipboard.writeText(url);
-    showToast("Timestamp-linked meeting URL copied.", "success");
+    const copied = await copyToClipboard(url);
+    showToast(
+      copied
+        ? "Timestamp-linked meeting URL copied."
+        : "Unable to access clipboard. Copy the URL from your address bar.",
+      copied ? "success" : "error"
+    );
   };
 
   return (

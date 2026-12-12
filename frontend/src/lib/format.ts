@@ -81,6 +81,43 @@ export function localInputValueToUtcIso(localValue: string): string {
   return localDate.toISOString();
 }
 
+function parseLocalDateOnly(dateValue: string): [number, number, number] | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const probe = new Date(year, month - 1, day);
+  if (
+    Number.isNaN(probe.getTime()) ||
+    probe.getFullYear() !== year ||
+    probe.getMonth() !== month - 1 ||
+    probe.getDate() !== day
+  ) {
+    return null;
+  }
+  return [year, month, day];
+}
+
+export function localDateInputToStartUtcIso(dateValue: string): string | undefined {
+  const parts = parseLocalDateOnly(dateValue);
+  if (!parts) return undefined;
+  const [year, month, day] = parts;
+  return new Date(year, month - 1, day, 0, 0, 0, 0).toISOString();
+}
+
+export function localDateInputToEndUtcIso(dateValue: string): string | undefined {
+  const parts = parseLocalDateOnly(dateValue);
+  if (!parts) return undefined;
+  const [year, month, day] = parts;
+  return new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
+}
+
+export function getLocalDateDaysAgo(days: number, now: Date = new Date()): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
 export function formatMeetingDateTime(iso: string): string {
   const date = parseUtcDate(iso);
   if (Number.isNaN(date.getTime())) return iso;

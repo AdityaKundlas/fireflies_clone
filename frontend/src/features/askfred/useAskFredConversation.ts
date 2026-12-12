@@ -11,15 +11,37 @@ import {
 interface MeetingConversationState {
   messages: AskChatMessage[];
   epoch: number;
+  errorMessage: string | null;
+  failedQuestion: string | null;
 }
 
-// Module-level session store keyed by meetingId so switching tabs or visiting
-// another meeting and returning preserves each meeting's isolated thread cleanly.
+const MAX_STORED_MEETINGS = 30;
+// Session store keyed by meetingId so switching tabs or navigating away and
+// returning preserves messages and pending/error state without cross-meeting leakage.
 const conversationStore = new Map<number, MeetingConversationState>();
 const inFlightEpochs = new Map<number, number>();
 
 function getStoredState(meetingId: number): MeetingConversationState {
-  return conversationStore.get(meetingId) ?? { messages: [], epoch: 0 };
+  return (
+    conversationStore.get(meetingId) ?? {
+      messages: [],
+      epoch: 0,
+      errorMessage: null,
+      failedQuestion: null,
+    }
+  );
+}
+
+function setStoredState(meetingId: number, state: MeetingConversationState): void {
+  if (conversationStore.has(meetingId)) {
+    conversationStore.delete(meetingId);
+  }
+  conversationStore.set(meetingId, state);
+  while (conversationStore.size > MAX_STORED_MEETINGS) {
+    const oldestKey = conversationStore.keys().next().value;
+    if (oldestKey === undefined) break;
+    conversationStore.delete(oldestKey);
+  }
 }
 
 export function clearAllAskFredConversationsForTests(): void {
@@ -34,8 +56,12 @@ export function useAskFredConversation(meetingId: number) {
   const [isPending, setIsPending] = useState<boolean>(() =>
     inFlightEpochs.has(meetingId)
   );
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    () => getStoredState(meetingId).errorMessage
+  );
+  const [failedQuestion, setFailedQuestion] = useState<string | null>(
+    () => getStoredState(meetingId).failedQuestion
+  );
 
   const activeMeetingIdRef = useRef(meetingId);
   activeMeetingIdRef.current = meetingId;
@@ -44,8 +70,8 @@ export function useAskFredConversation(meetingId: number) {
     const stored = getStoredState(meetingId);
     setMessages(stored.messages);
     setIsPending(inFlightEpochs.has(meetingId));
-    setErrorMessage(null);
-    setFailedQuestion(null);
+    setErrorMessage(stored.errorMessage);
+    setFailedQuestion(stored.failedQuestion);
   }, [meetingId]);
 
   const sendQuestion = useCallback(
@@ -86,9 +112,11 @@ export function useAskFredConversation(meetingId: number) {
         shouldAppendUser ? priorMessages : priorMessages.slice(0, -1)
       );
 
-      conversationStore.set(targetMeetingId, {
+      setStoredState(targetMeetingId, {
         messages: nextMessages,
         epoch: requestEpoch,
+        errorMessage: null,
+        failedQuestion: null,
       });
       inFlightEpochs.set(targetMeetingId, requestEpoch);
 
@@ -106,7 +134,6 @@ export function useAskFredConversation(meetingId: number) {
         });
 
         const latestState = getStoredState(targetMeetingId);
-        // Ignore stale resolution if New Chat reset this meeting's epoch while pending
         if (latestState.epoch !== requestEpoch) {
           return false;
         }
@@ -123,9 +150,11 @@ export function useAskFredConversation(meetingId: number) {
         };
 
         const updatedMessages = [...latestState.messages, assistantMessage];
-        conversationStore.set(targetMeetingId, {
+        setStoredState(targetMeetingId, {
           messages: updatedMessages,
           epoch: requestEpoch,
+          errorMessage: null,
+          failedQuestion: null,
         });
 
         if (activeMeetingIdRef.current === targetMeetingId) {
@@ -141,6 +170,12 @@ export function useAskFredConversation(meetingId: number) {
           err instanceof ApiError
             ? err.message
             : "Unable to reach AskFred right now. Please try again.";
+        setStoredState(targetMeetingId, {
+          messages: latestState.messages,
+          epoch: requestEpoch,
+          errorMessage: message,
+          failedQuestion: trimmed,
+        });
         if (activeMeetingIdRef.current === targetMeetingId) {
           setErrorMessage(message);
           setFailedQuestion(trimmed);
@@ -165,9 +200,11 @@ export function useAskFredConversation(meetingId: number) {
 
   const clearConversation = useCallback(() => {
     const prev = getStoredState(meetingId);
-    conversationStore.set(meetingId, {
+    setStoredState(meetingId, {
       messages: [],
       epoch: prev.epoch + 1,
+      errorMessage: null,
+      failedQuestion: null,
     });
     inFlightEpochs.delete(meetingId);
     setMessages([]);

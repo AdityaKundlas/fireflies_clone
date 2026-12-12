@@ -2,6 +2,7 @@
 
 import { Calendar, Filter, Search, SlidersHorizontal, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { getLocalDateDaysAgo } from "@/lib/format";
 import type { MeetingSortOption, SourceType } from "@/types/api";
 
 interface MeetingsFilterBarProps {
@@ -11,7 +12,7 @@ interface MeetingsFilterBarProps {
   onParticipantChange: (val: string) => void;
   dateFrom: string;
   dateTo: string;
-  onDateRangeChange: (from: string, to: string) => void;
+  onDateRangeChange: (from?: string, to?: string) => void;
   sourceType: SourceType | "";
   onSourceTypeChange: (val: SourceType | "") => void;
   sort: MeetingSortOption;
@@ -20,12 +21,6 @@ interface MeetingsFilterBarProps {
 }
 
 type FilterPane = "participant" | "date" | "source" | "sort";
-
-function getIsoDaysAgo(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
-}
 
 export function MeetingsFilterBar({
   searchInput,
@@ -201,21 +196,21 @@ export function MeetingsFilterBar({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onDateRangeChange(getIsoDaysAgo(7), "")}
+                          onClick={() => onDateRangeChange(getLocalDateDaysAgo(7), "")}
                           className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Last 7 Days
                         </button>
                         <button
                           type="button"
-                          onClick={() => onDateRangeChange(getIsoDaysAgo(14), "")}
+                          onClick={() => onDateRangeChange(getLocalDateDaysAgo(14), "")}
                           className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Last 14 Days
                         </button>
                         <button
                           type="button"
-                          onClick={() => onDateRangeChange(getIsoDaysAgo(30), "")}
+                          onClick={() => onDateRangeChange(getLocalDateDaysAgo(30), "")}
                           className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Last 30 Days
@@ -229,7 +224,7 @@ export function MeetingsFilterBar({
                           <input
                             type="date"
                             value={dateFrom}
-                            onChange={(e) => onDateRangeChange(e.target.value, dateTo)}
+                            onChange={(e) => onDateRangeChange(e.target.value, undefined)}
                             className="h-8 w-full rounded border border-ff-border px-2 text-xs focus:border-ff-accent focus:outline-none"
                           />
                         </div>
@@ -240,7 +235,7 @@ export function MeetingsFilterBar({
                           <input
                             type="date"
                             value={dateTo}
-                            onChange={(e) => onDateRangeChange(dateFrom, e.target.value)}
+                            onChange={(e) => onDateRangeChange(undefined, e.target.value)}
                             className="h-8 w-full rounded border border-ff-border px-2 text-xs focus:border-ff-accent focus:outline-none"
                           />
                         </div>

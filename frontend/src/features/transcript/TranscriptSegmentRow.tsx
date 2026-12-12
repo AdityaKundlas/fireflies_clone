@@ -5,6 +5,7 @@ import { Bookmark as BookmarkIcon, Check, Edit3, Link2, X } from "lucide-react";
 import { useState } from "react";
 import { AvatarBadge } from "@/components/ui/AvatarBadge";
 import { api, ApiError } from "@/lib/api";
+import { copyToClipboard } from "@/lib/clipboard";
 import { formatMsToTimestamp } from "@/lib/format";
 import { HighlightedText } from "@/features/transcript/HighlightedText";
 import { useToast } from "@/providers/ToastProvider";
@@ -66,8 +67,13 @@ export function TranscriptSegmentRow({
 
   const handleCopySegmentUrl = async () => {
     const url = `${window.location.origin}/meetings/${segment.meeting_id}?t=${segment.start_ms}`;
-    await navigator.clipboard.writeText(url);
-    showToast(`Copied link at ${formatMsToTimestamp(segment.start_ms)}.`, "success");
+    const copied = await copyToClipboard(url);
+    showToast(
+      copied
+        ? `Copied link at ${formatMsToTimestamp(segment.start_ms)}.`
+        : "Unable to access clipboard. Copy the link from your address bar.",
+      copied ? "success" : "error"
+    );
   };
 
   return (

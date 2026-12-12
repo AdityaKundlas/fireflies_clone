@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { AvatarBadge } from "@/components/ui/AvatarBadge";
+import { copyToClipboard } from "@/lib/clipboard";
 import { formatDurationCompact, formatMeetingTimeOnly } from "@/lib/format";
 import { useToast } from "@/providers/ToastProvider";
 import type { MeetingListItem } from "@/types/api";
@@ -39,8 +40,13 @@ export function MeetingRow({
 
   const handleCopyLink = async () => {
     const url = `${window.location.origin}/meetings/${meeting.id}`;
-    await navigator.clipboard.writeText(url);
-    showToast("Meeting link copied to clipboard.", "success");
+    const copied = await copyToClipboard(url);
+    showToast(
+      copied
+        ? "Meeting link copied to clipboard."
+        : "Unable to access clipboard. Please copy the link manually.",
+      copied ? "success" : "error"
+    );
   };
 
   return (
