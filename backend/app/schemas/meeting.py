@@ -8,13 +8,19 @@ from pydantic import BaseModel, Field
 from app.schemas.action_item import ActionItemResponse
 from app.schemas.bookmark import BookmarkResponse
 from app.schemas.chapter import ChapterResponse
-from app.schemas.common import ORMModel, UTCDatetime
+from app.schemas.common import (
+    NonEmptyTitleStr,
+    NonEmptyStr,
+    ORMModel,
+    OptionalNonEmptyTitleStr,
+    UTCDatetime,
+)
 from app.schemas.participant import ParticipantCreate, ParticipantResponse, ParticipantUpdate
 from app.schemas.summary import SummaryResponse
 
 
 class MeetingCreate(BaseModel):
-    title: str = Field(..., min_length=1, max_length=255)
+    title: NonEmptyTitleStr
     meeting_date: datetime
     duration_ms: int = Field(default=0, ge=0)
     media_url: str | None = Field(default=None, max_length=500)
@@ -23,7 +29,7 @@ class MeetingCreate(BaseModel):
 
 
 class MeetingUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=255)
+    title: OptionalNonEmptyTitleStr = None
     meeting_date: datetime | None = None
     duration_ms: int | None = Field(default=None, ge=0)
     language: str | None = Field(default=None, max_length=64)
@@ -73,11 +79,11 @@ class MeetingDetailResponse(ORMModel):
 
 
 class ImportTextPayload(BaseModel):
-    title: str = Field(..., min_length=1, max_length=255)
+    title: NonEmptyTitleStr
     meeting_date: datetime | None = None
     language: str | None = Field(default="English (Global)", max_length=64)
     format: Literal["txt", "json"] = "txt"
-    content: str = Field(..., min_length=1)
+    content: NonEmptyStr
 
 
 class ParsedSegmentPreview(BaseModel):

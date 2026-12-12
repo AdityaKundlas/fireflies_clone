@@ -6,8 +6,8 @@ from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.exceptions import PayloadTooLargeError
 from app.core.rate_limiter import ask_rate_limiter
+from app.core.request_limits import read_bounded_body
 from app.database import get_db
 from app.schemas.ask import AskRequest, AskResponse
 from app.services import ask_service
@@ -33,12 +33,7 @@ async def ask_meeting(
 ) -> AskResponse:
     """Answer a question grounded in a meeting's transcript and intelligence."""
     settings = get_settings()
-    raw_body = await request.body()
-    if len(raw_body) > settings.ASKFRED_MAX_REQUEST_BYTES:
-        raise PayloadTooLargeError(
-            f"Request payload exceeds {settings.ASKFRED_MAX_REQUEST_BYTES} bytes.",
-            code="ASK_REQUEST_TOO_LARGE",
-        )
+    raw_body = await read_bounded_body(request, settings.ASKFRED_MAX_REQUEST_BYTES)
 
     try:
         payload = AskRequest.model_validate_json(raw_body)

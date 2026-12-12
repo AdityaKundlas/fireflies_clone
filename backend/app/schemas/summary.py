@@ -4,11 +4,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import ORMModel, UTCDatetime
+from app.schemas.common import NonEmptyStr, ORMModel, UTCDatetime
 
 
 class SourceLinkedPoint(BaseModel):
-    text: str = Field(..., min_length=1)
+    text: NonEmptyStr
     source_segment_id: int | None = None
     timestamp_ms: int | None = Field(default=None, ge=0)
 

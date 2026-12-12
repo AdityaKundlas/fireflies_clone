@@ -2,14 +2,14 @@
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import ORMModel
+from app.schemas.common import NonEmptyStr, ORMModel, OptionalNonEmptyStr
 
 
 class TranscriptSegmentCreate(BaseModel):
     participant_id: int
     start_ms: int = Field(..., ge=0)
     end_ms: int = Field(..., gt=0)
-    text: str = Field(..., min_length=1)
+    text: NonEmptyStr
     sequence_number: int | None = Field(default=None, ge=1)
 
 
@@ -17,7 +17,7 @@ class TranscriptSegmentUpdate(BaseModel):
     participant_id: int | None = None
     start_ms: int | None = Field(default=None, ge=0)
     end_ms: int | None = Field(default=None, gt=0)
-    text: str | None = Field(default=None, min_length=1)
+    text: OptionalNonEmptyStr = None
 
 
 class TranscriptSegmentResponse(ORMModel):

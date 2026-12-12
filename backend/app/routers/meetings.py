@@ -1,6 +1,7 @@
 """Meetings CRUD, filtering, and transcript import endpoints."""
 
 from datetime import datetime
+import json
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Request, status
@@ -8,7 +9,8 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.exceptions import DomainValidationError
+from app.core.exceptions import DomainValidationError, PayloadTooLargeError
+from app.core.request_limits import read_bounded_body
 from app.database import get_db
 from app.schemas.meeting import (
     ImportPreviewResponse,
@@ -30,6 +32,10 @@ async def _extract_import_inputs(
     max_bytes = get_settings().MAX_IMPORT_BYTES
 
     if "multipart/form-data" in content_type:
+        # Enforce bounded streaming ceiling for the full multipart envelope before form parsing
+        max_multipart_total = max_bytes + 65536
+        raw_multipart = await read_bounded_body(request, max_multipart_total)
+        request._body = raw_multipart  # Safe bounded cache for Starlette's form() parser
         form = await request.form()
         upload = form.get("file")
         raw_content_field = form.get("content")
@@ -51,8 +57,8 @@ async def _extract_import_inputs(
         if upload is not None and hasattr(upload, "read"):
             raw_bytes = await upload.read(max_bytes + 1)
             if len(raw_bytes) > max_bytes:
-                raise DomainValidationError(
-                    f"Uploaded file exceeds maximum allowed size of {max_bytes // (1024 * 1024)} MB.",
+                raise PayloadTooLargeError(
+                    f"Uploaded file exceeds maximum allowed size of {max_bytes} bytes.",
                     code="IMPORT_TOO_LARGE",
                 )
             try:
@@ -80,6 +86,11 @@ async def _extract_import_inputs(
             return text_content, fmt_raw, title_val, parsed_date, lang_val
 
         if isinstance(raw_content_field, str) and raw_content_field.strip():
+            if len(raw_content_field.encode("utf-8")) > max_bytes:
+                raise PayloadTooLargeError(
+                    f"Transcript content exceeds maximum allowed size of {max_bytes} bytes.",
+                    code="IMPORT_TOO_LARGE",
+                )
             return raw_content_field, fmt_raw or "txt", title_val, parsed_date, lang_val
 
         raise DomainValidationError(
@@ -87,8 +98,10 @@ async def _extract_import_inputs(
             code="EMPTY_TRANSCRIPT",
         )
 
+    max_json_envelope = max_bytes + max(256, min(16384, max_bytes // 10))
+    raw_json = await read_bounded_body(request, max_json_envelope)
     try:
-        body = await request.json()
+        body = json.loads(raw_json)
     except Exception as exc:
         raise DomainValidationError("Invalid JSON request body.", code="INVALID_JSON") from exc
 
@@ -99,6 +112,12 @@ async def _extract_import_inputs(
             exc.errors()[0].get("msg", "Invalid import payload."),
             code="INVALID_IMPORT_PAYLOAD",
         ) from exc
+
+    if len(payload.content.encode("utf-8")) > max_bytes:
+        raise PayloadTooLargeError(
+            f"Transcript content exceeds maximum allowed size of {max_bytes} bytes.",
+            code="IMPORT_TOO_LARGE",
+        )
 
     return payload.content, payload.format, payload.title, payload.meeting_date, payload.language
 

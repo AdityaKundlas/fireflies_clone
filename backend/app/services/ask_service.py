@@ -13,6 +13,7 @@ from app.schemas.ask import AskCitation, AskRequest, AskResponse
 from app.services.helpers import get_meeting_or_404
 from app.services.llm_client import LLMClientError, call_chat_completion
 from app.services.search_service import build_safe_fts_query
+from app.utils.time_format import format_ms_timestamp
 
 ASKFRED_SYSTEM_PROMPT = """You are AskFred, an AI meeting assistant inside a post-meeting workspace.
 
@@ -53,12 +54,6 @@ _STOPWORDS = frozenset(
 )
 
 _TOKEN_RE = re.compile(r"[0-9A-Za-z_]+")
-
-
-def _format_mm_ss(ms: int) -> str:
-    total_sec = max(0, ms // 1000)
-    minutes, seconds = divmod(total_sec, 60)
-    return f"{minutes:02d}:{seconds:02d}"
 
 
 def _tokenize(text_value: str) -> list[str]:
@@ -207,7 +202,7 @@ def _format_meeting_header(
     if chapters:
         lines.append("Chapters:")
         for ch in chapters:
-            lines.append(f"- [{_format_mm_ss(ch.start_ms)} - {_format_mm_ss(ch.end_ms)}] {ch.title}")
+            lines.append(f"- [{format_ms_timestamp(ch.start_ms)} - {format_ms_timestamp(ch.end_ms)}] {ch.title}")
     if summary and summary.overview:
         lines.append(f"Stored Summary Overview: {summary.overview}")
         if summary.decisions:
@@ -232,7 +227,7 @@ def _format_meeting_header(
 
 def _format_segment_block(seg: TranscriptSegment) -> str:
     speaker = seg.participant.name if seg.participant else "Unknown"
-    return f"[seq={seg.sequence_number} | {_format_mm_ss(seg.start_ms)} | {speaker}]\n{seg.text}"
+    return f"[seq={seg.sequence_number} | {format_ms_timestamp(seg.start_ms)} | {speaker}]\n{seg.text}"
 
 
 def _build_meeting_context(
@@ -409,7 +404,7 @@ def _build_deterministic_fallback(
 
     if intent == "chapters" and chapters:
         chapter_lines = [
-            f"- {_format_mm_ss(ch.start_ms)}–{_format_mm_ss(ch.end_ms)}: {ch.title}"
+            f"- {format_ms_timestamp(ch.start_ms)}–{format_ms_timestamp(ch.end_ms)}: {ch.title}"
             + (f" — {ch.description}" if ch.description else "")
             for ch in chapters
         ]
@@ -436,7 +431,7 @@ def _build_deterministic_fallback(
     top_hits = [seg for score, seg in scored if score >= 2.0][:3]
     if top_hits:
         summary_lines = [
-            f"- {seg.participant.name if seg.participant else 'Speaker'} ({_format_mm_ss(seg.start_ms)}): \"{seg.text}\""
+            f"- {seg.participant.name if seg.participant else 'Speaker'} ({format_ms_timestamp(seg.start_ms)}): \"{seg.text}\""
             for seg in top_hits
         ]
         return AskResponse(

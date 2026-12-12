@@ -3,20 +3,20 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-from app.schemas.common import ORMModel, UTCDatetime
+from app.schemas.common import NonEmptyStr, ORMModel, OptionalNonEmptyStr, UTCDatetime
 
 
 class ActionItemCreate(BaseModel):
-    description: str = Field(..., min_length=1)
+    description: NonEmptyStr
     assignee_id: int | None = None
     source_segment_id: int | None = None
     due_date: date | None = None
 
 
 class ActionItemUpdate(BaseModel):
-    description: str | None = Field(default=None, min_length=1)
+    description: OptionalNonEmptyStr = None
     assignee_id: int | None = None
     source_segment_id: int | None = None
     status: Literal["pending", "completed"] | None = None

@@ -1,10 +1,11 @@
 """Transcript segment management service."""
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.exceptions import DomainValidationError, NotFoundError
-from app.models import TranscriptSegment
+from app.core.exceptions import ConflictError, DomainValidationError, NotFoundError
+from app.models import Summary, TranscriptSegment
 from app.schemas.transcript import (
     TranscriptListResponse,
     TranscriptSegmentCreate,
@@ -75,6 +76,18 @@ def create_segment(
             or 0
         )
         seq = max_seq + 1
+    else:
+        existing_seq = db.scalar(
+            select(TranscriptSegment.id).where(
+                TranscriptSegment.meeting_id == meeting_id,
+                TranscriptSegment.sequence_number == seq,
+            )
+        )
+        if existing_seq is not None:
+            raise ConflictError(
+                f"Sequence number {seq} already exists in meeting {meeting_id}.",
+                code="DUPLICATE_SEQUENCE_NUMBER",
+            )
 
     segment = TranscriptSegment(
         meeting_id=meeting_id,
@@ -85,7 +98,24 @@ def create_segment(
         text=payload.text.strip(),
     )
     db.add(segment)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        err_msg = (str(exc.orig) if exc.orig is not None else str(exc)).lower()
+        if (
+            "uq_segments_meeting_seq" in err_msg
+            or (
+                "unique constraint failed" in err_msg
+                and "transcript_segments.meeting_id" in err_msg
+                and "transcript_segments.sequence_number" in err_msg
+            )
+        ):
+            raise ConflictError(
+                f"Sequence number {seq} already exists in meeting {meeting_id}.",
+                code="DUPLICATE_SEQUENCE_NUMBER",
+            ) from exc
+        raise
     db.refresh(segment)
     segment.participant = participant
     return _serialize_segment(segment)
@@ -134,6 +164,22 @@ def update_segment(
     return _serialize_segment(segment)
 
 
+def _clear_summary_segment_refs(
+    points: list[dict], segment_id: int
+) -> tuple[list[dict], bool]:
+    changed = False
+    cleaned: list[dict] = []
+    for pt in points:
+        if isinstance(pt, dict) and pt.get("source_segment_id") == segment_id:
+            updated = dict(pt)
+            updated["source_segment_id"] = None
+            cleaned.append(updated)
+            changed = True
+        else:
+            cleaned.append(pt)
+    return cleaned, changed
+
+
 def delete_segment(db: Session, meeting_id: int, segment_id: int) -> None:
     get_meeting_or_404(db, meeting_id)
     segment = db.scalar(
@@ -147,5 +193,19 @@ def delete_segment(db: Session, meeting_id: int, segment_id: int) -> None:
             f"Transcript segment {segment_id} not found in meeting {meeting_id}.",
             code="SEGMENT_NOT_FOUND",
         )
+
+    summary = db.scalar(select(Summary).where(Summary.meeting_id == meeting_id))
+    if summary is not None:
+        new_kps, kps_changed = _clear_summary_segment_refs(summary.key_points or [], segment_id)
+        new_decs, decs_changed = _clear_summary_segment_refs(summary.decisions or [], segment_id)
+        if kps_changed:
+            summary.key_points = new_kps
+        if decs_changed:
+            summary.decisions = new_decs
+
     db.delete(segment)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise

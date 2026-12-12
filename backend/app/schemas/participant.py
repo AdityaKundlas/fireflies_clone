@@ -2,11 +2,11 @@
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import ORMModel
+from app.schemas.common import NonEmptyNameStr, ORMModel
 
 
 class ParticipantCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=120)
+    name: NonEmptyNameStr
     email: str | None = Field(default=None, max_length=255)
     avatar_color: str | None = Field(default=None, max_length=32)
     role: str | None = Field(default=None, max_length=100)
@@ -14,7 +14,7 @@ class ParticipantCreate(BaseModel):
 
 class ParticipantUpdate(BaseModel):
     id: int | None = None
-    name: str = Field(..., min_length=1, max_length=120)
+    name: NonEmptyNameStr
     email: str | None = Field(default=None, max_length=255)
     avatar_color: str | None = Field(default=None, max_length=32)
     role: str | None = Field(default=None, max_length=100)
