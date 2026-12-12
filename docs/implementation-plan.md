@@ -65,13 +65,13 @@
 
 ---
 
-## Phase 5 — Bonus Differentiation (`feat/global-search`)
-- [ ] Implement backend SQLite FTS5 global search (`GET /api/v1/search`) with safe query sanitization and `LIKE` fallback
-- [ ] Implement `Ctrl+K` / `Cmd+K` Global Search dialog & `/search` page
-- [ ] Implement Bookmarks backend endpoints + Notepad Bookmarks utility panel & bottom-bar quick markers
-- [ ] Implement Markdown & TXT meeting export (`GET /api/v1/meetings/{id}/export`)
-- [ ] Implement speaker filtering inside Notepad & keyboard shortcuts (`Space`, `Ctrl+F`, `←`/`→`)
-- [ ] Implement `/integrations` and `/settings` Fireflies-styled placeholder pages
+## Phase 5 — Bonus Differentiation (`feature/development`)
+- [x] Implement backend SQLite FTS5 global search (`GET /api/v1/search`) with safe query sanitization and `LIKE` fallback
+- [x] Implement `Ctrl+K` / `Cmd+K` Global Search dialog & `/search` page
+- [x] Implement Bookmarks backend endpoints + Notepad Bookmarks utility panel & bottom-bar quick markers
+- [x] Implement Markdown & TXT meeting export (`GET /api/v1/meetings/{id}/export`)
+- [x] Implement speaker filtering inside Notepad & keyboard shortcuts (`Space`, `Ctrl+F`, `←`/`→`)
+- [x] Implement `/integrations` and `/settings` Fireflies-styled placeholder pages
 
 ---
 

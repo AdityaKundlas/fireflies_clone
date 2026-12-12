@@ -1,7 +1,9 @@
 import type {
   ActionItem,
   ActionItemStatus,
+  Bookmark,
   Chapter,
+  GlobalSearchResponse,
   ImportPreviewResponse,
   MeetingDetail,
   MeetingListResponse,
@@ -223,5 +225,30 @@ export const api = {
     return apiFetch<void>(`/action-items/${actionItemId}`, {
       method: "DELETE",
     });
+  },
+
+  globalSearch(q: string, limit = 30): Promise<GlobalSearchResponse> {
+    const sp = new URLSearchParams({ q, limit: String(limit) });
+    return apiFetch<GlobalSearchResponse>(`/search?${sp.toString()}`);
+  },
+
+  createBookmark(
+    meetingId: number,
+    payload: { segment_id: number; note?: string | null }
+  ): Promise<Bookmark> {
+    return apiFetch<Bookmark>(`/meetings/${meetingId}/bookmarks`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteBookmark(bookmarkId: number): Promise<void> {
+    return apiFetch<void>(`/bookmarks/${bookmarkId}`, {
+      method: "DELETE",
+    });
+  },
+
+  getExportUrl(meetingId: number, format: "md" | "txt"): string {
+    return `${API_BASE}/meetings/${meetingId}/export?format=${format}`;
   },
 };

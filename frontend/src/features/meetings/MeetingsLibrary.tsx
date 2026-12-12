@@ -147,7 +147,6 @@ export function MeetingsLibrary() {
           title={activeChannel === "uploads" ? "Uploads" : "Meetings"}
           onOpenImport={() => setImportOpen(true)}
           onOpenCreate={() => setCreateOpen(true)}
-          onOpenGlobalSearch={() => router.push("/search")}
         />
 
         <div className="flex min-h-0 flex-1 overflow-hidden">

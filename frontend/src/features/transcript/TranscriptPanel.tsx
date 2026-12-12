@@ -7,11 +7,13 @@ import { findActiveSegment } from "@/features/playback/playbackUtils";
 import { collectTranscriptMatches } from "@/features/transcript/HighlightedText";
 import { TranscriptSearchBar } from "@/features/transcript/TranscriptSearchBar";
 import { TranscriptSegmentRow } from "@/features/transcript/TranscriptSegmentRow";
-import type { Participant, TranscriptSegment } from "@/types/api";
+import type { Bookmark, Participant, TranscriptSegment } from "@/types/api";
 
 interface TranscriptPanelProps {
   segments: TranscriptSegment[];
   participants: Participant[];
+  bookmarks: Bookmark[];
+  onToggleBookmark: (segment: TranscriptSegment, existing?: Bookmark) => void;
   selectedSpeakerId: number | null;
   onSpeakerFilterChange: (participantId: number | null) => void;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
@@ -21,6 +23,8 @@ interface TranscriptPanelProps {
 export function TranscriptPanel({
   segments,
   participants,
+  bookmarks,
+  onToggleBookmark,
   selectedSpeakerId,
   onSpeakerFilterChange,
   searchInputRef,
@@ -53,6 +57,14 @@ export function TranscriptPanel({
     if (selectedSpeakerId === null) return segments;
     return segments.filter((s) => s.participant_id === selectedSpeakerId);
   }, [segments, selectedSpeakerId]);
+
+  const bookmarkBySegmentId = useMemo(() => {
+    const map = new Map<number, Bookmark>();
+    for (const bm of bookmarks) {
+      map.set(bm.segment_id, bm);
+    }
+    return map;
+  }, [bookmarks]);
 
   const activeSegment = useMemo(
     () => findActiveSegment(segments, currentTimeMs),
@@ -220,10 +232,12 @@ export function TranscriptPanel({
                     key={seg.id}
                     segment={seg}
                     isActive={activeSegment?.id === seg.id}
+                    bookmark={bookmarkBySegmentId.get(seg.id)}
                     searchQuery=""
                     isFocusedMatchSegment={false}
                     focusedOccurrenceIndex={-1}
                     onSeekSegment={(s) => seekTo(s.start_ms)}
+                    onToggleBookmark={onToggleBookmark}
                     registerRef={registerSegmentRef}
                   />
                 ))}
@@ -234,12 +248,14 @@ export function TranscriptPanel({
                   key={seg.id}
                   segment={seg}
                   isActive={activeSegment?.id === seg.id}
+                  bookmark={bookmarkBySegmentId.get(seg.id)}
                   searchQuery={searchQuery}
                   isFocusedMatchSegment={activeHit?.segmentId === seg.id}
                   focusedOccurrenceIndex={
                     activeHit?.segmentId === seg.id ? activeHit.occurrenceInSegment : -1
                   }
                   onSeekSegment={(s) => seekTo(s.start_ms)}
+                  onToggleBookmark={onToggleBookmark}
                   registerRef={registerSegmentRef}
                 />
               ))

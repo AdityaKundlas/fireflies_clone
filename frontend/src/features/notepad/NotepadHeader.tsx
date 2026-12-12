@@ -4,7 +4,9 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   ArrowLeft,
   Columns2,
+  Download,
   Edit3,
+  FileText,
   Link2,
   MoreHorizontal,
   RefreshCw,
@@ -12,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { api } from "@/lib/api";
 import { usePlayback } from "@/features/playback/PlaybackContext";
 import { useToast } from "@/providers/ToastProvider";
 import type { MeetingDetail } from "@/types/api";
@@ -106,6 +109,26 @@ export function NotepadHeader({
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Regenerate Summary</span>
               </DropdownMenu.Item>
+              <DropdownMenu.Item asChild>
+                <a
+                  href={api.getExportUrl(meeting.id, "md")}
+                  download
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Export Markdown (.md)</span>
+                </a>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item asChild>
+                <a
+                  href={api.getExportUrl(meeting.id, "txt")}
+                  download
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Export Plain Text (.txt)</span>
+                </a>
+              </DropdownMenu.Item>
               <DropdownMenu.Separator className="my-1 h-px bg-ff-border" />
               <DropdownMenu.Item
                 onSelect={onDeleteMeeting}
@@ -157,6 +180,47 @@ export function NotepadHeader({
             Transcript
           </button>
         </div>
+
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              title="Export meeting"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-ff-border bg-white px-2.5 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export</span>
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={6}
+              className="z-50 w-48 rounded-lg border border-ff-border bg-white p-1.5 shadow-lg"
+            >
+              <DropdownMenu.Item asChild>
+                <a
+                  href={api.getExportUrl(meeting.id, "md")}
+                  download
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Markdown (.md)</span>
+                </a>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item asChild>
+                <a
+                  href={api.getExportUrl(meeting.id, "txt")}
+                  download
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Plain Text (.txt)</span>
+                </a>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
 
         <button
           type="button"

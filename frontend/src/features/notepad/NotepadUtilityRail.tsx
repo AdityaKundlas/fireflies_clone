@@ -1,24 +1,30 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  Bookmark as BookmarkIcon,
   BookOpen,
   ChevronsLeft,
   Info,
+  Trash2,
   Users,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AvatarBadge } from "@/components/ui/AvatarBadge";
+import { api, ApiError } from "@/lib/api";
 import { formatDurationCompact, formatMeetingDateTime, formatMsToTimestamp } from "@/lib/format";
 import { usePlayback } from "@/features/playback/PlaybackContext";
+import { useToast } from "@/providers/ToastProvider";
 import type { MeetingDetail, TranscriptSegment } from "@/types/api";
 
-type UtilityTab = "index" | "speakers" | "info";
+type UtilityTab = "index" | "bookmarks" | "speakers" | "info";
 
 interface NotepadUtilityRailProps {
   meeting: MeetingDetail;
   segments: TranscriptSegment[];
   selectedSpeakerId: number | null;
   onSelectSpeakerFilter: (participantId: number | null) => void;
+  onJumpToSegment?: (segmentId: number | null, timestampMs: number | null) => void;
 }
 
 export function NotepadUtilityRail({
@@ -26,9 +32,26 @@ export function NotepadUtilityRail({
   segments,
   selectedSpeakerId,
   onSelectSpeakerFilter,
+  onJumpToSegment,
 }: NotepadUtilityRailProps) {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const [openTab, setOpenTab] = useState<UtilityTab | null>(null);
   const { seekTo } = usePlayback();
+
+  const deleteBookmarkMutation = useMutation({
+    mutationFn: (bookmarkId: number) => api.deleteBookmark(bookmarkId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["meeting", meeting.id] });
+      showToast("Bookmark removed.", "info");
+    },
+    onError: (err) => {
+      showToast(
+        err instanceof ApiError ? err.message : "Failed to remove bookmark.",
+        "error"
+      );
+    },
+  });
 
   const speakerStats = useMemo(() => {
     const counts = new Map<number, { turns: number; ms: number }>();
@@ -61,6 +84,7 @@ export function NotepadUtilityRail({
         {(
           [
             { id: "index", label: "Meeting Index & Chapters", icon: BookOpen },
+            { id: "bookmarks", label: `Bookmarks (${meeting.bookmarks.length})`, icon: BookmarkIcon },
             { id: "speakers", label: "Speaker Talktime", icon: Users },
             { id: "info", label: "Meeting Info", icon: Info },
           ] as const
@@ -74,13 +98,16 @@ export function NotepadUtilityRail({
               title={item.label}
               aria-label={item.label}
               onClick={() => toggleTab(item.id)}
-              className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+              className={`relative flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                 active
                   ? "bg-ff-accentSoft text-ff-accent"
                   : "text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
               }`}
             >
               <Icon className="h-4 w-4" />
+              {item.id === "bookmarks" && meeting.bookmarks.length > 0 && (
+                <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-ff-accent" />
+              )}
             </button>
           );
         })}
@@ -92,6 +119,7 @@ export function NotepadUtilityRail({
           <div className="flex items-center justify-between border-b border-ff-border bg-white px-3.5 py-2.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-ff-textMuted">
               {openTab === "index" && "Index & Chapters"}
+              {openTab === "bookmarks" && `Bookmarks (${meeting.bookmarks.length})`}
               {openTab === "speakers" && "Speaker Talktime"}
               {openTab === "info" && "Meeting Info"}
             </span>
@@ -119,7 +147,10 @@ export function NotepadUtilityRail({
                       <button
                         key={chap.id}
                         type="button"
-                        onClick={() => seekTo(chap.start_ms)}
+                        onClick={() => {
+                          seekTo(chap.start_ms);
+                          onJumpToSegment?.(null, chap.start_ms);
+                        }}
                         className="flex w-full items-start gap-2 rounded-md bg-white border border-ff-border px-2.5 py-2 text-left hover:border-ff-accentBorder transition-colors"
                       >
                         <span className="font-mono text-[11px] font-medium text-ff-timestamp shrink-0 mt-0.5">
@@ -154,7 +185,10 @@ export function NotepadUtilityRail({
                       {item.source_start_ms !== null && (
                         <button
                           type="button"
-                          onClick={() => seekTo(item.source_start_ms!)}
+                          onClick={() => {
+                            seekTo(item.source_start_ms!);
+                            onJumpToSegment?.(item.source_segment_id, item.source_start_ms);
+                          }}
                           className="mt-1 font-mono text-[11px] text-ff-timestamp hover:underline"
                         >
                           Jump to {formatMsToTimestamp(item.source_start_ms)}
@@ -164,6 +198,57 @@ export function NotepadUtilityRail({
                   ))}
                 </div>
               </>
+            )}
+
+            {openTab === "bookmarks" && (
+              <div className="space-y-2.5">
+                {meeting.bookmarks.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-ff-border bg-white p-3 text-xs text-ff-textMuted">
+                    No bookmarks yet. Hover any transcript segment or click the bookmark icon on the media player bar.
+                  </p>
+                ) : (
+                  meeting.bookmarks.map((bm) => (
+                    <div
+                      key={bm.id}
+                      className="group rounded-lg border border-ff-border border-l-4 border-l-ff-accent bg-white p-3 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (bm.start_ms !== null) seekTo(bm.start_ms);
+                            onJumpToSegment?.(bm.segment_id, bm.start_ms);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ff-timestamp hover:underline"
+                        >
+                          <span className="font-mono">
+                            {bm.start_ms !== null ? formatMsToTimestamp(bm.start_ms) : "00:00"}
+                          </span>
+                          {bm.speaker_name && (
+                            <span className="text-ff-text font-medium">· {bm.speaker_name}</span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteBookmarkMutation.mutate(bm.id)}
+                          aria-label="Delete bookmark"
+                          className="opacity-0 group-hover:opacity-100 rounded p-1 text-ff-textMuted hover:bg-red-50 hover:text-red-600 transition-opacity"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      {bm.note && (
+                        <p className="text-xs font-medium text-ff-text">{bm.note}</p>
+                      )}
+                      {bm.segment_text && (
+                        <p className="line-clamp-3 text-[11px] leading-4 text-ff-textMuted">
+                          &ldquo;{bm.segment_text}&rdquo;
+                        </p>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
             )}
 
             {openTab === "speakers" && (

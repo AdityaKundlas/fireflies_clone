@@ -1,32 +1,36 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Edit3, Link2, X } from "lucide-react";
+import { Bookmark as BookmarkIcon, Check, Edit3, Link2, X } from "lucide-react";
 import { useState } from "react";
 import { AvatarBadge } from "@/components/ui/AvatarBadge";
 import { api, ApiError } from "@/lib/api";
 import { formatMsToTimestamp } from "@/lib/format";
 import { HighlightedText } from "@/features/transcript/HighlightedText";
 import { useToast } from "@/providers/ToastProvider";
-import type { TranscriptSegment } from "@/types/api";
+import type { Bookmark, TranscriptSegment } from "@/types/api";
 
 interface TranscriptSegmentRowProps {
   segment: TranscriptSegment;
   isActive: boolean;
+  bookmark?: Bookmark;
   searchQuery: string;
   isFocusedMatchSegment: boolean;
   focusedOccurrenceIndex: number;
   onSeekSegment: (segment: TranscriptSegment) => void;
+  onToggleBookmark: (segment: TranscriptSegment, existing?: Bookmark) => void;
   registerRef: (segmentId: number, el: HTMLDivElement | null) => void;
 }
 
 export function TranscriptSegmentRow({
   segment,
   isActive,
+  bookmark,
   searchQuery,
   isFocusedMatchSegment,
   focusedOccurrenceIndex,
   onSeekSegment,
+  onToggleBookmark,
   registerRef,
 }: TranscriptSegmentRowProps) {
   const queryClient = useQueryClient();
@@ -100,7 +104,26 @@ export function TranscriptSegmentRow({
             </div>
 
             {!editing && (
-              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div
+                className={`flex items-center gap-0.5 transition-opacity ${
+                  bookmark ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => onToggleBookmark(segment, bookmark)}
+                  title={bookmark ? "Remove bookmark" : "Bookmark segment"}
+                  aria-label={bookmark ? "Remove bookmark" : "Bookmark segment"}
+                  className={`rounded p-1 hover:bg-white ${
+                    bookmark
+                      ? "text-ff-accent"
+                      : "text-ff-textMuted hover:text-ff-accent"
+                  }`}
+                >
+                  <BookmarkIcon
+                    className={`h-3.5 w-3.5 ${bookmark ? "fill-current" : ""}`}
+                  />
+                </button>
                 <button
                   type="button"
                   onClick={handleCopySegmentUrl}

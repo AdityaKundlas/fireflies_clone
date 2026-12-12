@@ -149,3 +149,22 @@ export interface MeetingQueryParams {
   page?: number;
   limit?: number;
 }
+
+export interface GlobalSearchResultItem {
+  meeting_id: number;
+  meeting_title: string;
+  meeting_date: string;
+  segment_id: number;
+  speaker_name: string;
+  speaker_avatar_color: string | null;
+  start_ms: number;
+  text: string;
+  rank: number;
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  engine: "fts5" | "like";
+  results: GlobalSearchResultItem[];
+  total: number;
+}

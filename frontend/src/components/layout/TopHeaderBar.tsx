@@ -3,6 +3,7 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Bell, ChevronDown, FileText, Plus, Search, Upload, Video } from "lucide-react";
 import Link from "next/link";
+import { useGlobalSearchModal } from "@/components/layout/AppShell";
 import { useToast } from "@/providers/ToastProvider";
 
 interface TopHeaderBarProps {
@@ -19,6 +20,8 @@ export function TopHeaderBar({
   onOpenGlobalSearch,
 }: TopHeaderBarProps) {
   const { showToast } = useToast();
+  const globalSearch = useGlobalSearchModal();
+  const triggerSearch = onOpenGlobalSearch || globalSearch?.openSearch;
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-ff-border bg-white px-5">
@@ -27,10 +30,10 @@ export function TopHeaderBar({
       </div>
 
       <div className="flex items-center gap-2.5">
-        {onOpenGlobalSearch ? (
+        {triggerSearch ? (
           <button
             type="button"
-            onClick={onOpenGlobalSearch}
+            onClick={triggerSearch}
             title="Search transcripts (Ctrl+K)"
             className="flex h-8 items-center gap-2 rounded-md border border-ff-border bg-ff-subtle px-2.5 text-xs text-ff-textMuted hover:bg-ff-hover hover:text-ff-text transition-colors"
           >

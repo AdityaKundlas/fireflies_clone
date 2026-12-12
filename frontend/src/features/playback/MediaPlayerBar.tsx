@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bookmark as BookmarkIcon,
   Pause,
   Play,
   RotateCcw,
@@ -13,7 +14,11 @@ import { usePlayback } from "@/features/playback/PlaybackContext";
 
 const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 
-export function MediaPlayerBar() {
+export function MediaPlayerBar({
+  onBookmarkCurrent,
+}: {
+  onBookmarkCurrent?: () => void;
+}) {
   const {
     currentTimeMs,
     durationMs,
@@ -129,9 +134,21 @@ export function MediaPlayerBar() {
         </div>
       </div>
 
-      {/* Right: Mode indicator for mobile + keyboard hint */}
-      <div className="hidden lg:flex items-center gap-2 text-[11px] text-ff-textMuted">
-        <span>Space: Play/Pause</span>
+      {/* Right: Quick Bookmark Marker + Keyboard Hint */}
+      <div className="flex items-center gap-2.5 text-[11px] text-ff-textMuted">
+        {onBookmarkCurrent && (
+          <button
+            type="button"
+            onClick={onBookmarkCurrent}
+            title="Bookmark current transcript segment"
+            aria-label="Bookmark current moment"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-ff-border bg-white px-2.5 text-xs font-medium text-ff-textSecondary hover:border-ff-accentBorder hover:text-ff-accent transition-colors"
+          >
+            <BookmarkIcon className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Bookmark</span>
+          </button>
+        )}
+        <span className="hidden lg:inline">Space: Play/Pause</span>
       </div>
     </footer>
   );

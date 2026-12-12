@@ -15,13 +15,16 @@ import { NotepadHeader, type NotepadPanelMode } from "@/features/notepad/Notepad
 import { NotepadUtilityRail } from "@/features/notepad/NotepadUtilityRail";
 import { MediaPlayerBar } from "@/features/playback/MediaPlayerBar";
 import { PlaybackProvider, usePlayback } from "@/features/playback/PlaybackContext";
-import { parseTimestampQueryParam } from "@/features/playback/playbackUtils";
+import {
+  findActiveSegment,
+  parseTimestampQueryParam,
+} from "@/features/playback/playbackUtils";
 import { SummarySection } from "@/features/summary/SummarySection";
 import { TranscriptPanel } from "@/features/transcript/TranscriptPanel";
 import { api, ApiError } from "@/lib/api";
 import { formatDurationCompact, formatMeetingDateTime } from "@/lib/format";
 import { useToast } from "@/providers/ToastProvider";
-import type { MeetingDetail, MeetingListItem } from "@/types/api";
+import type { Bookmark, MeetingDetail, MeetingListItem, TranscriptSegment } from "@/types/api";
 
 function NotepadShortcuts({
   onFocusTranscriptSearch,
@@ -71,6 +74,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const { currentTimeMs } = usePlayback();
 
   const [panelMode, setPanelMode] = useState<NotepadPanelMode>("split");
   const [selectedSpeakerId, setSelectedSpeakerId] = useState<number | null>(null);
@@ -110,6 +114,50 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
       );
     },
   });
+
+  const toggleBookmarkMutation = useMutation({
+    mutationFn: async ({
+      segment,
+      existing,
+    }: {
+      segment: TranscriptSegment;
+      existing?: Bookmark;
+    }) => {
+      if (existing) {
+        await api.deleteBookmark(existing.id);
+        return "removed" as const;
+      }
+      await api.createBookmark(meeting.id, { segment_id: segment.id });
+      return "added" as const;
+    },
+    onSuccess: (action) => {
+      queryClient.invalidateQueries({ queryKey: ["meeting", meeting.id] });
+      showToast(
+        action === "added" ? "Segment bookmarked." : "Bookmark removed.",
+        action === "added" ? "success" : "info"
+      );
+    },
+    onError: (err) => {
+      showToast(
+        err instanceof ApiError ? err.message : "Failed to update bookmark.",
+        "error"
+      );
+    },
+  });
+
+  const handleBookmarkCurrent = () => {
+    const seg = findActiveSegment(segments, currentTimeMs) || segments[0];
+    if (!seg) {
+      showToast("No transcript segment available to bookmark.", "info");
+      return;
+    }
+    const existing = meeting.bookmarks.find((b) => b.segment_id === seg.id);
+    if (existing) {
+      showToast("Current segment is already bookmarked.", "info");
+      return;
+    }
+    toggleBookmarkMutation.mutate({ segment: seg });
+  };
 
   const meetingListItemShape: MeetingListItem | null = useMemo(() => {
     if (!editOpen) return null;
@@ -156,6 +204,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
           segments={segments}
           selectedSpeakerId={selectedSpeakerId}
           onSelectSpeakerFilter={setSelectedSpeakerId}
+          onJumpToSegment={handleJumpToSegment}
         />
 
         {/* Two-Panel Split Workspace */}
@@ -257,6 +306,10 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
                 <TranscriptPanel
                   segments={segments}
                   participants={meeting.participants}
+                  bookmarks={meeting.bookmarks}
+                  onToggleBookmark={(segment, existing) =>
+                    toggleBookmarkMutation.mutate({ segment, existing })
+                  }
                   selectedSpeakerId={selectedSpeakerId}
                   onSpeakerFilterChange={setSelectedSpeakerId}
                   searchInputRef={searchInputRef}
@@ -268,7 +321,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
         </div>
       </div>
 
-      <MediaPlayerBar />
+      <MediaPlayerBar onBookmarkCurrent={handleBookmarkCurrent} />
 
       <EditMeetingDialog
         meeting={meetingListItemShape}
