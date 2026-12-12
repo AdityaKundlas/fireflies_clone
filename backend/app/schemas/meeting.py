@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.schemas.action_item import ActionItemResponse
 from app.schemas.bookmark import BookmarkResponse
 from app.schemas.chapter import ChapterResponse
-from app.schemas.common import ORMModel
+from app.schemas.common import ORMModel, UTCDatetime
 from app.schemas.participant import ParticipantCreate, ParticipantResponse, ParticipantUpdate
 from app.schemas.summary import SummaryResponse
 
@@ -33,7 +33,7 @@ class MeetingUpdate(BaseModel):
 class MeetingListItem(ORMModel):
     id: int
     title: str
-    meeting_date: datetime
+    meeting_date: UTCDatetime
     duration_ms: int
     media_url: str | None = None
     source_type: Literal["seeded", "imported", "manual"]
@@ -42,8 +42,8 @@ class MeetingListItem(ORMModel):
     action_items_count: int
     pending_action_items_count: int
     summary_preview: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
 
 
 class MeetingListResponse(BaseModel):
@@ -57,7 +57,7 @@ class MeetingListResponse(BaseModel):
 class MeetingDetailResponse(ORMModel):
     id: int
     title: str
-    meeting_date: datetime
+    meeting_date: UTCDatetime
     duration_ms: int
     media_url: str | None = None
     source_type: Literal["seeded", "imported", "manual"]
@@ -68,8 +68,8 @@ class MeetingDetailResponse(ORMModel):
     action_items: list[ActionItemResponse]
     bookmarks: list[BookmarkResponse]
     segments_count: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
 
 
 class ImportTextPayload(BaseModel):

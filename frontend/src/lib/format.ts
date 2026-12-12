@@ -26,8 +26,63 @@ export function formatDurationCompact(ms: number): string {
   return remMinutes > 0 ? `${hours}h ${remMinutes}m` : `${hours}h`;
 }
 
+/**
+ * Parse an ISO-8601 timestamp from the API as UTC even if a timezone suffix
+ * is omitted (naive SQLite UTC strings).
+ */
+export function parseUtcDate(iso: string): Date {
+  const trimmed = iso.trim();
+  if (!trimmed) return new Date(Number.NaN);
+  const hasZone = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(trimmed);
+  const normalized = hasZone ? trimmed : `${trimmed}Z`;
+  return new Date(normalized);
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+export function dateToLocalInputValue(date: Date): string {
+  if (Number.isNaN(date.getTime())) return "";
+  return (
+    `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}` +
+    `T${pad2(date.getHours())}:${pad2(date.getMinutes())}`
+  );
+}
+
+export function nowToLocalInputValue(): string {
+  return dateToLocalInputValue(new Date());
+}
+
+export function isoUtcToLocalInputValue(iso: string): string {
+  return dateToLocalInputValue(parseUtcDate(iso));
+}
+
+export function localInputValueToUtcIso(localValue: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(
+    localValue.trim()
+  );
+  if (!match) {
+    throw new Error("Please enter a valid date and time.");
+  }
+  const [, year, month, day, hour, minute, second] = match;
+  const localDate = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+    second ? Number(second) : 0,
+    0
+  );
+  if (Number.isNaN(localDate.getTime())) {
+    throw new Error("Please enter a valid date and time.");
+  }
+  return localDate.toISOString();
+}
+
 export function formatMeetingDateTime(iso: string): string {
-  const date = new Date(iso);
+  const date = parseUtcDate(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
@@ -39,7 +94,7 @@ export function formatMeetingDateTime(iso: string): string {
 }
 
 export function formatMeetingTimeOnly(iso: string): string {
-  const date = new Date(iso);
+  const date = parseUtcDate(iso);
   if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
@@ -48,7 +103,7 @@ export function formatMeetingTimeOnly(iso: string): string {
 }
 
 export function getDateGroupKey(iso: string): string {
-  const date = new Date(iso);
+  const date = parseUtcDate(iso);
   if (Number.isNaN(date.getTime())) return "Unknown Date";
   return new Intl.DateTimeFormat("en-US", {
     weekday: "short",

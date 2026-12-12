@@ -3,9 +3,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { api, ApiError } from "@/lib/api";
+import { localInputValueToUtcIso, nowToLocalInputValue } from "@/lib/format";
 import { useToast } from "@/providers/ToastProvider";
 
 interface CreateMeetingDialogProps {
@@ -22,14 +23,19 @@ export function CreateMeetingDialog({
   const { showToast } = useToast();
 
   const [title, setTitle] = useState("");
-  const [meetingDate, setMeetingDate] = useState(() =>
-    new Date().toISOString().slice(0, 16)
-  );
+  const [meetingDate, setMeetingDate] = useState(() => nowToLocalInputValue());
   const [durationMinutes, setDurationMinutes] = useState("15");
   const [language, setLanguage] = useState("English (Global)");
   const [participants, setParticipants] = useState<string[]>(["Aditya Kundlas"]);
   const [newParticipant, setNewParticipant] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setMeetingDate(nowToLocalInputValue());
+      setErrorMsg(null);
+    }
+  }, [open]);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -41,7 +47,7 @@ export function CreateMeetingDialog({
 
       return api.createMeeting({
         title: title.trim(),
-        meeting_date: new Date(meetingDate).toISOString(),
+        meeting_date: localInputValueToUtcIso(meetingDate),
         duration_ms: mins * 60 * 1000,
         language,
         participants: validParticipants,

@@ -4,9 +4,16 @@ import {
   findActiveChapter,
   findActiveSegment,
   parseTimestampQueryParam,
+  shouldIgnorePlaybackShortcut,
 } from "@/features/playback/playbackUtils";
 import { collectTranscriptMatches, escapeRegex } from "@/features/transcript/transcriptSearchUtils";
-import { formatDurationCompact, formatMsToTimestamp } from "@/lib/format";
+import {
+  formatDurationCompact,
+  formatMsToTimestamp,
+  isoUtcToLocalInputValue,
+  localInputValueToUtcIso,
+  parseUtcDate,
+} from "@/lib/format";
 import type { Chapter, TranscriptSegment } from "@/types/api";
 
 const SAMPLE_SEGMENTS: TranscriptSegment[] = [
@@ -89,5 +96,45 @@ describe("transcript search and formatting", () => {
     expect(formatMsToTimestamp(3723000)).toBe("01:02:03");
     expect(formatDurationCompact(90000)).toBe("2 min");
     expect(formatDurationCompact(45000)).toBe("45 sec");
+  });
+});
+
+describe("timezone contract & Space shortcut guard", () => {
+  it("parses naive and explicit UTC ISO strings identically as UTC", () => {
+    const naive = parseUtcDate("2026-12-12T09:30:00");
+    const explicit = parseUtcDate("2026-12-12T09:30:00Z");
+    const offset = parseUtcDate("2026-12-12T15:00:00+05:30");
+
+    expect(naive.toISOString()).toBe("2026-12-12T09:30:00.000Z");
+    expect(explicit.toISOString()).toBe("2026-12-12T09:30:00.000Z");
+    expect(offset.toISOString()).toBe("2026-12-12T09:30:00.000Z");
+  });
+
+  it("round-trips UTC ISO <-> datetime-local in UTC and Asia/Kolkata", () => {
+    const utcIso = "2026-12-12T09:30:00.000Z";
+    const localInput = isoUtcToLocalInputValue(utcIso);
+
+    if (process.env.TZ === "UTC") {
+      expect(localInput).toBe("2026-12-12T09:30");
+    } else if (process.env.TZ === "Asia/Kolkata") {
+      expect(localInput).toBe("2026-12-12T15:00");
+    }
+
+    expect(localInputValueToUtcIso(localInput)).toBe(utcIso);
+  });
+
+  it("ignores Space when focused on inputs or interactive buttons", () => {
+    expect(shouldIgnorePlaybackShortcut({ tagName: "INPUT" }, "Space")).toBe(true);
+    expect(shouldIgnorePlaybackShortcut({ tagName: "TEXTAREA" }, "Space")).toBe(true);
+    expect(shouldIgnorePlaybackShortcut({ tagName: "BUTTON" }, "Space")).toBe(true);
+    expect(
+      shouldIgnorePlaybackShortcut(
+        { tagName: "SVG", closest: (sel) => (sel.includes("button") ? {} : null) },
+        "Space"
+      )
+    ).toBe(true);
+    expect(
+      shouldIgnorePlaybackShortcut({ tagName: "DIV", closest: () => null }, "Space")
+    ).toBe(false);
   });
 });

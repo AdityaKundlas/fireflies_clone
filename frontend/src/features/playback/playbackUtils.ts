@@ -40,3 +40,47 @@ export function parseTimestampQueryParam(raw: string | null): number | null {
   if (!Number.isFinite(parsed) || parsed < 0) return null;
   return parsed;
 }
+
+export interface ShortcutTargetLike {
+  tagName?: string;
+  isContentEditable?: boolean;
+  closest?: (selector: string) => unknown;
+}
+
+/**
+ * Prevent global playback shortcuts from colliding with form controls or native
+ * Space activation on focused interactive buttons/links/menu items.
+ */
+export function shouldIgnorePlaybackShortcut(
+  target: ShortcutTargetLike | null,
+  code: string
+): boolean {
+  if (!target) return false;
+  const tag = target.tagName?.toUpperCase() || "";
+  if (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    target.isContentEditable ||
+    Boolean(target.closest?.("input, textarea, select, [contenteditable='true']"))
+  ) {
+    return true;
+  }
+
+  if (code === "Space") {
+    if (
+      tag === "BUTTON" ||
+      tag === "A" ||
+      tag === "SUMMARY" ||
+      Boolean(
+        target.closest?.(
+          "button, a[href], summary, [role='button'], [role='menuitem'], [role='option'], [role='checkbox']"
+        )
+      )
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}

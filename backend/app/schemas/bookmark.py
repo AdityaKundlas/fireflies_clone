@@ -1,9 +1,8 @@
 """Bookmark Pydantic schemas."""
 
-from datetime import datetime
 from pydantic import BaseModel
 
-from app.schemas.common import ORMModel
+from app.schemas.common import ORMModel, UTCDatetime
 
 
 class BookmarkCreate(BaseModel):
@@ -19,4 +18,4 @@ class BookmarkResponse(ORMModel):
     speaker_name: str | None = None
     segment_text: str | None = None
     note: str | None = None
-    created_at: datetime
+    created_at: UTCDatetime

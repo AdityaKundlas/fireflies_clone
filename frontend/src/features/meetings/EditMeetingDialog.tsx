@@ -5,6 +5,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { api, ApiError } from "@/lib/api";
+import {
+  isoUtcToLocalInputValue,
+  localInputValueToUtcIso,
+} from "@/lib/format";
 import { useToast } from "@/providers/ToastProvider";
 import type { MeetingListItem } from "@/types/api";
 
@@ -19,6 +23,7 @@ export function EditMeetingDialog({ meeting, onClose }: EditMeetingDialogProps) 
 
   const [title, setTitle] = useState("");
   const [meetingDate, setMeetingDate] = useState("");
+  const [initialLocalDate, setInitialLocalDate] = useState("");
   const [language, setLanguage] = useState("English (Global)");
   const [participants, setParticipants] = useState<{ id?: number; name: string }[]>([]);
   const [newParticipant, setNewParticipant] = useState("");
@@ -26,8 +31,10 @@ export function EditMeetingDialog({ meeting, onClose }: EditMeetingDialogProps) 
 
   useEffect(() => {
     if (!meeting) return;
+    const localVal = isoUtcToLocalInputValue(meeting.meeting_date);
     setTitle(meeting.title);
-    setMeetingDate(meeting.meeting_date.slice(0, 16));
+    setMeetingDate(localVal);
+    setInitialLocalDate(localVal);
     setLanguage(meeting.language || "English (Global)");
     setParticipants(meeting.participants.map((p) => ({ id: p.id, name: p.name })));
     setErrorMsg(null);
@@ -36,9 +43,12 @@ export function EditMeetingDialog({ meeting, onClose }: EditMeetingDialogProps) 
   const mutation = useMutation({
     mutationFn: () => {
       if (!meeting) throw new Error("No meeting selected");
+      const dateChanged = meetingDate !== initialLocalDate;
       return api.updateMeeting(meeting.id, {
         title: title.trim(),
-        meeting_date: new Date(meetingDate).toISOString(),
+        ...(dateChanged
+          ? { meeting_date: localInputValueToUtcIso(meetingDate) }
+          : {}),
         language,
         participants: participants
           .filter((p) => p.name.trim())

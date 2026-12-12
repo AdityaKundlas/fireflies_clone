@@ -250,3 +250,34 @@ def test_action_items_chapters_and_summary_protection(db_and_client):
     force_resp = client.post(f"/api/v1/meetings/{m1_id}/summary/generate", json={"force": True})
     assert force_resp.status_code == 200
     assert force_resp.json()["generation_method"] == "mock"
+
+
+def test_utc_timezone_contract_and_patch_preserves_timestamp(db_and_client):
+    _Session, client = db_and_client
+
+    # Create using Asia/Kolkata (+05:30) timestamp with seconds precision
+    create_resp = client.post(
+        "/api/v1/meetings",
+        json={
+            "title": "IST Timezone Contract Sync",
+            "meeting_date": "2026-12-12T15:00:45+05:30",
+            "duration_ms": 60000,
+            "participants": [{"name": "Aditya"}],
+        },
+    )
+    assert create_resp.status_code == 201
+    created = create_resp.json()
+    meeting_id = created["id"]
+
+    # Backend must normalize to UTC and serialize explicit Z / +00:00 suffix
+    assert created["meeting_date"].endswith("Z") or created["meeting_date"].endswith("+00:00")
+    assert created["meeting_date"].startswith("2026-12-12T09:30:45")
+    assert created["created_at"].endswith("Z") or created["created_at"].endswith("+00:00")
+
+    # Editing title without passing meeting_date must preserve exact original timestamp
+    patch_resp = client.patch(
+        f"/api/v1/meetings/{meeting_id}",
+        json={"title": "IST Timezone Contract Sync Updated"},
+    )
+    assert patch_resp.status_code == 200
+    assert patch_resp.json()["meeting_date"] == created["meeting_date"]

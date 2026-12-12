@@ -18,6 +18,7 @@ import { PlaybackProvider, usePlayback } from "@/features/playback/PlaybackConte
 import {
   findActiveSegment,
   parseTimestampQueryParam,
+  shouldIgnorePlaybackShortcut,
 } from "@/features/playback/playbackUtils";
 import { SummarySection } from "@/features/summary/SummarySection";
 import { TranscriptPanel } from "@/features/transcript/TranscriptPanel";
@@ -36,12 +37,6 @@ function NotepadShortcuts({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const isEditable =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable);
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
         e.preventDefault();
@@ -49,7 +44,7 @@ function NotepadShortcuts({
         return;
       }
 
-      if (isEditable) return;
+      if (shouldIgnorePlaybackShortcut(target, e.code)) return;
 
       if (e.code === "Space") {
         e.preventDefault();

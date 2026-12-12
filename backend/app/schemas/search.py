@@ -1,15 +1,16 @@
 """Global search Pydantic schemas."""
 
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
+
+from app.schemas.common import UTCDatetime
 
 
 class GlobalSearchResultItem(BaseModel):
     meeting_id: int
     meeting_title: str
-    meeting_date: datetime
+    meeting_date: UTCDatetime
     segment_id: int
     speaker_name: str
     speaker_avatar_color: str | None = None

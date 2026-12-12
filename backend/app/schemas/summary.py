@@ -1,11 +1,10 @@
 """Summary Pydantic schemas."""
 
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import ORMModel
+from app.schemas.common import ORMModel, UTCDatetime
 
 
 class SourceLinkedPoint(BaseModel):
@@ -31,4 +30,4 @@ class SummaryResponse(ORMModel):
     key_points: list[SourceLinkedPoint]
     decisions: list[SourceLinkedPoint]
     generation_method: Literal["seeded", "mock", "manual", "LLM"]
-    updated_at: datetime
+    updated_at: UTCDatetime

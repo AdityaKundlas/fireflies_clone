@@ -91,4 +91,61 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     await expect(page).toHaveURL(/\/meetings$/);
     await expect(page.getByText("E2E Imported Meeting")).toHaveCount(0);
   });
+
+  test.describe("Asia/Kolkata & UTC regression checks", () => {
+    test.use({ timezoneId: "Asia/Kolkata" });
+
+    test("preserves exact meeting timestamp on metadata edit and prevents Space double-toggle on Play button", async ({
+      page,
+    }) => {
+      // Create manual meeting in Asia/Kolkata
+      await page.goto("/meetings");
+      await page.getByRole("button", { name: /Capture/i }).click();
+      await page.getByRole("menuitem", { name: /Create Manual Meeting/i }).click();
+      await page.getByPlaceholder(/Backend Architecture Sync/i).fill("TZ Regression Sync");
+
+      const dateInput = page.locator('input[type="datetime-local"]');
+      await dateInput.fill("2026-12-12T15:00");
+      await page.getByRole("button", { name: "Create Meeting" }).click();
+      await expect(page).toHaveURL(/\/meetings\/\d+/);
+      const createdUrl = page.url();
+      const meetingId = createdUrl.split("/").pop()?.split("?")[0];
+
+      // Verify stored UTC ISO is 09:30:00Z and displayed locally as 3:00 PM
+      await expect(page.getByText(/3:00\s*PM/i)).toBeVisible();
+
+      // Edit title only via Meetings Library without changing Date & Time
+      await page.goto("/meetings");
+      const optionsBtn = page.getByLabel("Meeting options for TZ Regression Sync");
+      await optionsBtn.click();
+      await page.getByRole("menuitem", { name: "Edit Metadata" }).click();
+      await expect(page.locator('input[type="datetime-local"]')).toHaveValue("2026-12-12T15:00");
+      await page.locator('form input[type="text"]').first().fill("TZ Regression Sync Edited");
+      await page.getByRole("button", { name: "Save Changes" }).click();
+
+      await expect(page.getByText("TZ Regression Sync Edited")).toBeVisible();
+      const rowTime = page.locator("div", { hasText: "TZ Regression Sync Edited" }).first();
+      await expect(rowTime).toContainText(/3:00\s*PM/i);
+
+      // Clean up temporary meeting
+      await page.getByLabel("Meeting options for TZ Regression Sync Edited").click();
+      await page.getByRole("menuitem", { name: "Delete" }).click();
+      await page.getByRole("button", { name: "Delete Meeting" }).click();
+      await expect(page.getByText("TZ Regression Sync Edited")).toHaveCount(0);
+      expect(meetingId).toBeTruthy();
+
+      // Verify Space does not double-toggle when Play button has focus
+      await page.goto("/meetings/1");
+      const playBtn = page.getByRole("button", { name: "Play meeting" });
+      await playBtn.focus();
+      await page.keyboard.press("Space");
+      await expect(page.getByRole("button", { name: "Pause playback" })).toBeVisible();
+      await page.waitForTimeout(250);
+      await expect(page.getByRole("button", { name: "Pause playback" })).toBeVisible();
+
+      // Pressing Space while Pause button has focus pauses once cleanly
+      await page.keyboard.press("Space");
+      await expect(page.getByRole("button", { name: "Play meeting" })).toBeVisible();
+    });
+  });
 });

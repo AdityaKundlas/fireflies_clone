@@ -1,11 +1,11 @@
 """ActionItem Pydantic schemas."""
 
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import ORMModel
+from app.schemas.common import ORMModel, UTCDatetime
 
 
 class ActionItemCreate(BaseModel):
@@ -34,6 +34,6 @@ class ActionItemResponse(ORMModel):
     description: str
     status: Literal["pending", "completed"]
     due_date: date | None = None
-    completed_at: datetime | None = None
-    created_at: datetime
-    updated_at: datetime
+    completed_at: UTCDatetime | None = None
+    created_at: UTCDatetime
+    updated_at: UTCDatetime
