@@ -10,6 +10,7 @@ from app.core.exceptions import register_exception_handlers
 from app.database import get_db
 from app.routers import (
     action_items,
+    ask,
     bookmarks,
     chapters,
     exports,
@@ -45,6 +46,7 @@ app.include_router(action_items.router, prefix=settings.API_V1_PREFIX)
 app.include_router(bookmarks.router, prefix=settings.API_V1_PREFIX)
 app.include_router(search.router, prefix=settings.API_V1_PREFIX)
 app.include_router(exports.router, prefix=settings.API_V1_PREFIX)
+app.include_router(ask.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/health", tags=["health"])

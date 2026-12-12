@@ -19,6 +19,27 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
     MAX_IMPORT_BYTES: int = 2 * 1024 * 1024  # 2 MB
 
+    # AskFred LLM configuration (backend-only, never exposed to frontend)
+    LLM_API_KEY: str = ""
+    LLM_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    LLM_MODEL: str = "gemini-3.5-flash-lite"
+    LLM_TIMEOUT_SECONDS: float = 20.0
+    LLM_MAX_OUTPUT_TOKENS: int = 1024
+
+    # AskFred public-deployment safeguards (single-instance in-memory limits)
+    # Conservative defaults stay safely within typical free-tier ~15 RPM limits;
+    # adjust in production to match the exact RPM shown in Google AI Studio.
+    ASKFRED_RATE_LIMIT_PER_CLIENT_PER_MINUTE: int = 10
+    ASKFRED_RATE_LIMIT_GLOBAL_PER_MINUTE: int = 12
+    ASKFRED_MAX_CONCURRENT_REQUESTS: int = 4
+    ASKFRED_MAX_CONTEXT_CHARS: int = 24000
+    ASKFRED_MAX_REQUEST_BYTES: int = 16384
+    TRUST_PROXY_HEADERS: bool = False
+
+    @property
+    def has_llm_api_key(self) -> bool:
+        return bool(self.LLM_API_KEY and self.LLM_API_KEY.strip())
+
     @property
     def cors_origins(self) -> list[str]:
         origins = [self.FRONTEND_URL.rstrip("/")]

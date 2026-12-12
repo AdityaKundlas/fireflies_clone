@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import get_settings
+from app.core.rate_limiter import ask_rate_limiter, provider_concurrency_limiter
 from app.database import create_app_engine, get_db
 from app.main import app
 
@@ -19,7 +20,11 @@ def db_and_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     db_file = tmp_path / "test_api.db"
     db_url = f"sqlite:///{db_file}"
     monkeypatch.setenv("DATABASE_URL", db_url)
+    # Never consume real external LLM quota in automated test runs
+    monkeypatch.setenv("LLM_API_KEY", "")
     get_settings.cache_clear()
+    ask_rate_limiter.reset()
+    provider_concurrency_limiter.reset()
 
     backend_dir = Path(__file__).resolve().parents[1]
     alembic_cfg = Config(str(backend_dir / "alembic.ini"))

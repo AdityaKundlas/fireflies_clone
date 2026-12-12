@@ -32,6 +32,16 @@ class ConflictError(AppError):
     code = "CONFLICT"
 
 
+class PayloadTooLargeError(AppError):
+    status_code = 413
+    code = "PAYLOAD_TOO_LARGE"
+
+
+class RateLimitError(AppError):
+    status_code = 429
+    code = "RATE_LIMIT_EXCEEDED"
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach structured exception handlers without leaking stack traces."""
 
