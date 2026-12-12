@@ -1,0 +1,99 @@
+# Implementation Plan & Roadmap
+
+## Status Legend
+- `[x]` Completed
+- `[ ]` Pending
+- `[!]` Blocked / Needs Input
+
+---
+
+## Phase 0 — Research & Planning
+- [x] Inspect workspace and Git repository status (`main`, no commits yet, remote `origin` configured)
+- [x] Inspect official Fireflies.ai documentation, marketing site, and authenticated `app.fireflies.ai` workspace (navigation rail, top bar, Meetings Library, Filters popover, Capture/Upload UI, Global Search `Ctrl+K`, Integrations, Settings, responsive breakpoints)
+- [x] Document verified product behavior & design tokens (`docs/product-research.md`)
+- [x] Create requirements traceability matrix (`docs/requirements.md`)
+- [x] Finalize system architecture (`docs/architecture.md`)
+- [x] Finalize SQLite schema, constraints, indexes, and ER diagram (`docs/database.md`)
+- [x] Finalize REST API contracts (`docs/api.md`)
+- [x] Document key architectural decisions (`docs/decisions.md`)
+- [ ] **Gate:** User review and approval of Phase 0 plan
+
+---
+
+## Phase 1 — Foundation (`feat/backend-foundation`)
+- [x] Add root `.gitignore` and `.env.example` files (`frontend/.env.example`, `backend/.env.example`)
+- [x] Initialize `backend/` (FastAPI, SQLAlchemy 2.0, Pydantic v2, Alembic, pytest)
+- [x] Configure SQLite engine (`PRAGMA foreign_keys=ON`, `busy_timeout`, `WAL` mode)
+- [x] Implement SQLAlchemy ORM models (`Meeting`, `Participant`, `TranscriptSegment`, `Summary`, `ActionItem`, `Chapter`, `Bookmark`)
+- [x] Create initial Alembic migration (tables, constraints, indexes, FTS5 virtual table & triggers)
+- [x] Create realistic idempotent seed fixtures (`backend/seeds/seed.py` + 8 engineering/product meetings + 1 flagship sample `.wav` audio)
+- [x] Initialize `frontend/` (Next.js App Router, TypeScript strict, Tailwind CSS, Lucide icons, TanStack Query, Radix UI primitives)
+
+---
+
+## Phase 2 — Backend Core API (`feat/backend-foundation` / `feat/api`)
+- [ ] Implement `/health` endpoint
+- [ ] Implement Meeting CRUD, filtering (`q`, `participant`, `date_from`, `date_to`, `source_type`), deterministic pagination & sorting
+- [ ] Implement Transcript parser (`.txt` & `.json`) and atomic `POST /api/v1/meetings/import`
+- [ ] Implement Transcript segment CRUD & boundary validation
+- [ ] Implement Summary CRUD & deterministic extractive generator (with manual-edit protection)
+- [ ] Implement Chapters CRUD
+- [ ] Implement Action Items CRUD & status/completed_at transitions
+- [ ] Write unit & integration tests with `pytest` (separate test SQLite DB) and verify all pass
+
+---
+
+## Phase 3 — Frontend Workspace & Meetings Library (`feat/meetings-library`)
+- [ ] Configure Fireflies design tokens (colors, `Inter` font, spacing, radii, shadows) in Tailwind / CSS variables
+- [ ] Implement workspace shell (`SidebarRail`, `TopCommandBar`, default user profile menu, Coming Soon nav items)
+- [ ] Implement Meetings Library (`All Meetings`, `My Meetings`, `Uploads` channels/tabs, date-grouped rows, hover `...` menu, `Details >` drawer)
+- [ ] Implement URL-synced debounced search, participant filter, date range filter, sort, pagination
+- [ ] Implement Create Manual Meeting, Import Transcript (paste/upload + preview), Edit Metadata, and Delete Confirmation dialogs
+- [ ] Implement loading skeletons, empty states, retryable error states, and toast notifications
+
+---
+
+## Phase 4 — Meeting Detail: Fireflies Notepad (`feat/transcript-workspace`, `feat/playback-controller`, `feat/meeting-intelligence`)
+- [ ] Implement Notepad header (breadcrumb, metadata, `⋯` menu, copy link, edit/delete)
+- [ ] Implement two-panel independently scrolling workspace + collapsible left utility rail
+- [ ] Implement `PlaybackContext` (authoritative `<audio>` clock + clearly labeled `Simulated Playback` fallback + `?t=ms` URL deep-link)
+- [ ] Implement `MediaPlayerBar` (Play/Pause, seek scrubber, `-15s`/`+15s`, speed `0.75x–2x`)
+- [ ] Implement bidirectional sync + auto-scroll with manual-scroll suspension & `Follow Playback` pill
+- [ ] Implement case-insensitive transcript search with safe React highlights, match counter (`1/N`), next/prev navigation
+- [ ] Implement inline transcript segment editing
+- [ ] Implement Summary panel (`Overview`, `Key Points`, `Decisions` with timestamp links), Chapters section, and optimistic Action Items CRUD
+
+---
+
+## Phase 5 — Bonus Differentiation (`feat/global-search`)
+- [ ] Implement backend SQLite FTS5 global search (`GET /api/v1/search`) with safe query sanitization and `LIKE` fallback
+- [ ] Implement `Ctrl+K` / `Cmd+K` Global Search dialog & `/search` page
+- [ ] Implement Bookmarks backend endpoints + Notepad Bookmarks utility panel & bottom-bar quick markers
+- [ ] Implement Markdown & TXT meeting export (`GET /api/v1/meetings/{id}/export`)
+- [ ] Implement speaker filtering inside Notepad & keyboard shortcuts (`Space`, `Ctrl+F`, `←`/`→`)
+- [ ] Implement `/integrations` and `/settings` Fireflies-styled placeholder pages
+
+---
+
+## Phase 6 — Quality Assurance
+- [ ] Run full `pytest` suite
+- [ ] Run `tsc --noEmit` and ESLint on `frontend/`
+- [ ] Run Vitest unit tests for playback calculations / active segment / timestamp formatting
+- [ ] Run Playwright E2E tests covering all 13 critical journeys against isolated test DB
+- [ ] Visual comparison against `guide.fireflies.ai` reference screenshots; fix spacing/alignment/overflow issues
+
+---
+
+## Phase 7 — Delivery & Deployment Prep
+- [ ] Finalize `README.md` (with real screenshots of the running app) and `docs/interview-guide.md`
+- [ ] Prepare deployment config (Docker/Render/Vercel configs & `.env.example` verification)
+- [ ] Deploy only upon explicit user approval; verify live health, persistence across restart, deep links, and CORS
+
+---
+
+## Risks & Open Questions
+
+1. **Empty Live Account for Populated Notepad View:** Authenticated `app.fireflies.ai` was inspected for shell dimensions, Meetings Library filters, Upload UI, Global Search `Ctrl+K`, Integrations, Settings, and responsive breakpoints (`1440×900`, `1024×768`, `768×900`). Because the account had 0 meetings, populated meeting rows, `...` context menus, and the Fireflies Notepad two-panel detail view rely on the verified `guide.fireflies.ai` product screenshots.
+2. **Sample Audio Asset:** We can generate an original short `.wav` audio clip for the flagship seeded meeting so real `<audio>` playback works out of the box with zero external dependencies.
+3. **Python 3.14 Compatibility:** Local Python is `3.14.6`. We will verify `fastapi`, `sqlalchemy`, `pydantic`, `alembic`, and `pytest` wheel availability during Phase 1 setup.
+4. **Commit Timing for Phase 0 Docs:** Per Git workflow rules, `.gitignore` should be created before the initial commit, and no commits will be made until approved.
