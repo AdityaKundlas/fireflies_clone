@@ -18,7 +18,7 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
 
     await page.getByRole("button", { name: "Filters" }).click();
     await page.getByPlaceholder("e.g. Aditya, Rahul, Elena").fill("Elena");
-    await expect(page.getByText("Customer Onboarding Feedback — Enterprise Pilot")).toBeVisible();
+    await expect(page.getByText("Customer Onboarding Feedback — Meridian Logistics Pilot")).toBeVisible();
     await page.getByRole("button", { name: "Remove participant filter" }).click();
     await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
 
@@ -39,13 +39,13 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     await expect(page.getByText("00:47 / 01:30")).toBeVisible();
     const activeSeg = page.locator('[data-active="true"]');
     await expect(activeSeg).toContainText("Priya Nair");
-    await expect(activeSeg).toContainText("PlaybackContext");
+    await expect(activeSeg).toContainText("Apple Pay");
 
     // 6. Search within transcript
     const transcriptSearch = page.getByLabel("Search within transcript");
-    await transcriptSearch.fill("FTS5");
+    await transcriptSearch.fill("idempotency");
     await expect(page.getByText("1/1")).toBeVisible();
-    await expect(page.locator("mark", { hasText: "FTS5" })).toBeVisible();
+    await expect(page.locator("mark", { hasText: "idempotency" })).toBeVisible();
     await page.getByLabel("Clear transcript search").click();
 
     // 7. Create & complete an action item, refresh and verify persistence
@@ -67,8 +67,8 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     await page.keyboard.press("Control+k");
     const globalInput = page.getByPlaceholder("Search by keyword across all meeting transcripts...");
     await expect(globalInput).toBeVisible();
-    await globalInput.fill("pagination");
-    await expect(page.getByText(/matches/i)).toBeVisible();
+    await globalInput.fill("idempotency");
+    await expect(page.getByText(/match/i)).toBeVisible();
     await page.getByRole("button", { name: /Engineering Sprint Planning/i }).first().click();
     await expect(page).toHaveURL(/\/meetings\/\d+\?t=\d+/);
 

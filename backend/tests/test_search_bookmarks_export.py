@@ -9,13 +9,13 @@ def test_global_search_fts5_sync_and_sanitization(db_and_client):
     with Session() as db:
         seed_database(db)
 
-    # Normal FTS5 query
-    resp = client.get("/api/v1/search?q=FTS5")
+    # Normal FTS5 query against realistic sprint dialogue
+    resp = client.get("/api/v1/search?q=idempotency")
     assert resp.status_code == 200
     data = resp.json()
     assert data["engine"] == "fts5"
     assert data["total"] >= 1
-    assert any("FTS5" in r["text"] for r in data["results"])
+    assert any("idempotency" in r["text"] for r in data["results"])
 
     # Malformed FTS syntax must never crash
     for weird in ('"unclosed', "AND OR NOT", "p99***", "foo-bar (baz)", "   "):

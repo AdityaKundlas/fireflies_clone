@@ -12,7 +12,8 @@ from sqlalchemy.orm import sessionmaker
 from app.database import Base, create_app_engine
 from app.main import app
 from app.models import ActionItem, Bookmark, Meeting, Participant, Summary, TranscriptSegment
-from seeds.seed import seed_database
+from seeds.data.meetings_seed import SEED_MEETINGS
+from seeds.seed import refresh_seeded_meetings, seed_database
 
 
 @pytest.fixture()
@@ -161,6 +162,121 @@ def test_seed_is_idempotent_and_preserves_edits(test_session):
     )
     assert refreshed is not None
     assert refreshed.title == "User Edited Sprint Title"
+
+
+def test_seed_fixtures_internal_consistency():
+    assert len(SEED_MEETINGS) == 8
+    seen_keys: set[str] = set()
+    for item in SEED_MEETINGS:
+        assert item["seed_key"] not in seen_keys
+        seen_keys.add(item["seed_key"])
+
+        duration = item["duration_ms"]
+        segments = item["segments"]
+        assert len(segments) >= 5
+        assert segments[-1]["end_ms"] == duration
+
+        speaker_names = {p["name"] for p in item["participants"]}
+        prev_end = 0
+        seq_map = {}
+        for idx, seg in enumerate(segments, start=1):
+            assert seg["sequence_number"] == idx
+            assert seg["speaker"] in speaker_names
+            assert 0 <= seg["start_ms"] < seg["end_ms"] <= duration
+            assert seg["start_ms"] >= prev_end
+            prev_end = seg["end_ms"]
+            seq_map[idx] = seg
+
+        for ch in item.get("chapters", []):
+            assert 0 <= ch["start_ms"] < ch["end_ms"] <= duration
+
+        for kp in item["summary"].get("key_points", []):
+            seq = kp.get("source_sequence")
+            assert seq in seq_map
+            assert kp["timestamp_ms"] == seq_map[seq]["start_ms"]
+
+        for dec in item["summary"].get("decisions", []):
+            seq = dec.get("source_sequence")
+            assert seq in seq_map
+            assert dec["timestamp_ms"] == seq_map[seq]["start_ms"]
+
+        for task in item.get("action_items", []):
+            if task.get("assignee"):
+                assert task["assignee"] in speaker_names
+            if task.get("source_sequence"):
+                assert task["source_sequence"] in seq_map
+
+        for bm in item.get("bookmarks", []):
+            assert bm["source_sequence"] in seq_map
+
+
+def test_refresh_seeded_preserves_user_records_and_edits(db_and_client):
+    Session, client = db_and_client
+    with Session() as db:
+        assert seed_database(db) == {"inserted": 8, "skipped": 0}
+
+    # Create a user meeting via API (seed_key = None)
+    create_resp = client.post(
+        "/api/v1/meetings",
+        json={
+            "title": "User Custom Strategy Call",
+            "meeting_date": "2026-12-12T12:00:00Z",
+            "duration_ms": 60000,
+            "participants": [{"name": "Test Lead"}],
+        },
+    )
+    assert create_resp.status_code == 201
+    user_meeting_id = create_resp.json()["id"]
+
+    # Simulate an older unedited seeded meeting & a user-edited seeded meeting
+    with Session() as db:
+        edited_meeting = db.scalar(
+            select(Meeting).where(Meeting.seed_key == "seed-sprint-planning-q4")
+        )
+        unedited_meeting = db.scalar(
+            select(Meeting).where(Meeting.seed_key == "seed-roadmap-review-h1")
+        )
+        assert edited_meeting is not None and unedited_meeting is not None
+
+        # User edits Sprint Planning metadata via API below, and Roadmap looks untouched but stale
+        unedited_meeting.title = "Stale Seed Title"
+        db.commit()
+        from sqlalchemy import update
+        db.execute(
+            update(Meeting)
+            .where(Meeting.id == unedited_meeting.id)
+            .values(updated_at=unedited_meeting.created_at)
+        )
+        db.commit()
+
+    import time
+    time.sleep(0.05)
+
+    patch_resp = client.patch(
+        f"/api/v1/meetings/{edited_meeting.id}",
+        json={"title": "User Customized Sprint Notes"},
+    )
+    assert patch_resp.status_code == 200
+
+    # Safe refresh updates unedited seeded record, preserves user-edited & user-created records
+    with Session() as db:
+        result = refresh_seeded_meetings(db, force=False)
+        assert result["updated"] == 7
+        assert result["preserved_edited"] == 1
+
+        preserved_user = db.get(Meeting, user_meeting_id)
+        preserved_edited = db.get(Meeting, edited_meeting.id)
+        updated_seed = db.get(Meeting, unedited_meeting.id)
+        assert preserved_user is not None and preserved_user.title == "User Custom Strategy Call"
+        assert preserved_edited is not None and preserved_edited.title == "User Customized Sprint Notes"
+        assert updated_seed is not None and updated_seed.title == "Product Roadmap Review — H1 Priorities"
+
+    # Force refresh restores all seeded meetings without removing user-created meeting
+    with Session() as db:
+        forced = refresh_seeded_meetings(db, force=True)
+        assert forced == {"inserted": 0, "updated": 8, "preserved_edited": 0}
+        assert db.get(Meeting, user_meeting_id) is not None
+        assert db.get(Meeting, edited_meeting.id).title == "Engineering Sprint Planning — Q4 Release"
 
 
 def test_health_endpoint(tmp_path, monkeypatch):
