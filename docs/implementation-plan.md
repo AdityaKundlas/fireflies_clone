@@ -43,13 +43,13 @@
 
 ---
 
-## Phase 3 — Frontend Workspace & Meetings Library (`feat/meetings-library`)
-- [ ] Configure Fireflies design tokens (colors, `Inter` font, spacing, radii, shadows) in Tailwind / CSS variables
-- [ ] Implement workspace shell (`SidebarRail`, `TopCommandBar`, default user profile menu, Coming Soon nav items)
-- [ ] Implement Meetings Library (`All Meetings`, `My Meetings`, `Uploads` channels/tabs, date-grouped rows, hover `...` menu, `Details >` drawer)
-- [ ] Implement URL-synced debounced search, participant filter, date range filter, sort, pagination
-- [ ] Implement Create Manual Meeting, Import Transcript (paste/upload + preview), Edit Metadata, and Delete Confirmation dialogs
-- [ ] Implement loading skeletons, empty states, retryable error states, and toast notifications
+## Phase 3 — Frontend Workspace & Meetings Library (`feature/development`)
+- [x] Configure Fireflies design tokens (colors, `Inter` font, spacing, radii, shadows) in Tailwind / CSS variables
+- [x] Implement workspace shell (`SidebarRail`, `TopHeaderBar`, default user profile menu, Coming Soon nav items)
+- [x] Implement Meetings Library (`My Meetings`, `All Meetings`, `Uploads`, `Manual Notes`, date-grouped rows, hover `...` menu, `Details >` drawer)
+- [x] Implement URL-synced debounced search, participant filter, date range filter, sort, pagination
+- [x] Implement Create Manual Meeting, Import Transcript (paste/upload + preview), Edit Metadata, and Delete Confirmation dialogs
+- [x] Implement loading skeletons, empty states, retryable error states, toast notifications, and `/integrations` + `/settings` views
 
 ---
 
