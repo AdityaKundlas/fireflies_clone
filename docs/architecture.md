@@ -84,10 +84,11 @@ RootLayout (Providers: QueryClientProvider, ToastProvider)
     │       │   │   ├── SummarySection (Overview, Key Points, Decisions + Timestamp Chips)
     │       │   │   ├── ChaptersSection (Timestamp-linked chapters + Topics)
     │       │   │   └── ActionItemsSection (CRUD, Complete toggle, Assignee, Source Timestamp)
-    │       │   └── RightPanel: Transcript
+    │       │   └── RightPanel: Transcript & AskFred (`TranscriptPanel`)
     │       │       ├── TranscriptSearchBar (Match count, Next/Prev, Speaker Filter)
     │       │       ├── TranscriptList (Auto-scroll manager + Follow Playback pill)
     │       │       │   └── TranscriptSegmentRow (Avatar, Speaker, Timestamp, Inline Edit, Bookmark)
+    │       │       └── AskFredPanel (Suggested Questions, Citations, Composer, `useAskFredConversation`)
     │       └── MediaPlayerBar (Audio element or Simulated Clock, Play/Pause, Seek, Speed, Markers)
     │
     ├── /search (Dedicated Global Search View)
@@ -144,3 +145,14 @@ Browser
 - **Backend:** Single-instance FastAPI + Uvicorn container/service on a platform supporting persistent disk (e.g., Render Web Service with Persistent Disk or Railway Volume) mounted at `/data`.
 - **Database:** `DATABASE_URL=sqlite:////data/meetings.db` stored on the persistent volume. Startup runs `alembic upgrade head` (and optionally idempotent seed only via explicit CLI/deploy command or safe non-destructive check), ensuring user mutations survive restarts.
 - **CORS:** FastAPI `CORSMiddleware` restricts `allow_origins` to `[settings.FRONTEND_URL]` (plus `http://localhost:3000` in development).
+- **AskFred Backend Environment Variables:** Configure `LLM_API_KEY` (Google AI Studio secret, backend-only), `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-3.5-flash-lite`, `LLM_TIMEOUT_SECONDS=20`, `LLM_MAX_OUTPUT_TOKENS=1024`, `ASKFRED_RATE_LIMIT_PER_CLIENT_PER_MINUTE=10`, `ASKFRED_RATE_LIMIT_GLOBAL_PER_MINUTE=12`, and `TRUST_PROXY_HEADERS` (according to hosting proxy topology).
+
+---
+
+## 6. AskFred Grounded Q&A Flow
+
+1. **Request & Safeguards (`routers/ask.py`, `core/rate_limiter.py`):** Validates raw payload size (`<= 16 KB`), strict `AskRequest` schema (`extra="forbid"`, `2..1000` chars, `<= 6` history turns), and enforces thread-safe bounded-memory sliding-window per-client & global rate limits (`TRUST_PROXY_HEADERS=false` by default to reject spoofed `X-Forwarded-For`).
+2. **Context Construction (`services/ask_service.py`):** Loads strictly the target `meeting_id`'s metadata, participants, chapters, summary/decisions, action items, and `[seq=N | MM:SS | Speaker]` transcript turns. Full transcripts within `ASKFRED_MAX_CONTEXT_CHARS` (`24,000`) are passed whole; oversized transcripts select FTS5 + keyword-matched turns and neighboring context with an explicit subset disclosure.
+3. **LLM Call & Citation Validation (`services/llm_client.py`):** Calls the configured OpenAI-compatible Gemini endpoint over `httpx` inside a bounded concurrency slot (`<= 4` concurrent calls, no automatic retries that waste free-tier quota). Parses strict `{answered, answer, cited_sequences}` JSON and resolves `cited_sequences` solely from SQLite rows for that `meeting_id`. If all citations are invalid, the LLM output is discarded and fallback runs.
+4. **Intelligent Deterministic Fallback:** When `LLM_API_KEY` is missing or the provider times out / hits quota / returns invalid output, `ask_service` routes overview, decision, action-item, deadline, topic, speaker-specific, and keyword questions to stored meeting intelligence + scoped SQLite FTS5/token matching, returning explicitly labeled `Meeting Data Fallback` or `Transcript Search Fallback` responses (or honest unanswerable replies when evidence is insufficient).
+5. **Frontend Conversation State (`useAskFredConversation`):** Session-scoped in-memory map keyed by `meetingId` with request-epoch guards prevents stale responses after `New Chat` or cross-meeting navigation, preserves AskFred threads when switching between `Transcript` and `AskFred` tabs, and connects clickable citations directly to `PlaybackContext.seekTo` + transcript scrolling.

@@ -168,3 +168,34 @@ export interface GlobalSearchResponse {
   results: GlobalSearchResultItem[];
   total: number;
 }
+
+export type AnswerMode = "llm" | "transcript_fallback";
+
+export interface AskHistoryTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AskRequest {
+  question: string;
+  history?: AskHistoryTurn[];
+}
+
+export interface AskCitation {
+  segment_id: number;
+  sequence_number: number;
+  speaker_name: string;
+  start_ms: number;
+  quote: string;
+}
+
+export interface AskResponse {
+  meeting_id: number;
+  question: string;
+  answer: string;
+  answer_mode: AnswerMode;
+  provider_label: string;
+  grounded: boolean;
+  fallback_reason: string | null;
+  citations: AskCitation[];
+}

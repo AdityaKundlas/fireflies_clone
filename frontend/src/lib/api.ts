@@ -1,6 +1,8 @@
 import type {
   ActionItem,
   ActionItemStatus,
+  AskRequest,
+  AskResponse,
   Bookmark,
   Chapter,
   GlobalSearchResponse,
@@ -250,5 +252,12 @@ export const api = {
 
   getExportUrl(meetingId: number, format: "md" | "txt"): string {
     return `${API_BASE}/meetings/${meetingId}/export?format=${format}`;
+  },
+
+  askMeeting(meetingId: number, payload: AskRequest): Promise<AskResponse> {
+    return apiFetch<AskResponse>(`/meetings/${meetingId}/ask`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 };

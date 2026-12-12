@@ -2,37 +2,58 @@
 
 import { ArrowDownCircle, Bot, FileText } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AskFredPanel } from "@/features/askfred/AskFredPanel";
+import type { AskChatMessage } from "@/features/askfred/askFredUtils";
 import { usePlayback } from "@/features/playback/PlaybackContext";
 import { findActiveSegment } from "@/features/playback/playbackUtils";
 import { collectTranscriptMatches } from "@/features/transcript/transcriptSearchUtils";
 import { TranscriptSearchBar } from "@/features/transcript/TranscriptSearchBar";
 import { TranscriptSegmentRow } from "@/features/transcript/TranscriptSegmentRow";
-import type { Bookmark, Participant, TranscriptSegment } from "@/types/api";
+import type { Bookmark, Chapter, Participant, TranscriptSegment } from "@/types/api";
 
 interface TranscriptPanelProps {
   segments: TranscriptSegment[];
   participants: Participant[];
+  chapters: Chapter[];
   bookmarks: Bookmark[];
   onToggleBookmark: (segment: TranscriptSegment, existing?: Bookmark) => void;
   selectedSpeakerId: number | null;
   onSpeakerFilterChange: (participantId: number | null) => void;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
   externalScrollTarget?: { segmentId?: number | null; timestampMs?: number | null; nonce: number } | null;
+  activeTab: "transcript" | "askfred";
+  onTabChange: (tab: "transcript" | "askfred") => void;
+  onJumpToCitation: (segmentId: number, timestampMs: number) => void;
+  askFredMessages: AskChatMessage[];
+  askFredPending: boolean;
+  askFredError: string | null;
+  onAskQuestion: (question: string) => Promise<boolean>;
+  onAskRetry: () => void;
+  onAskClear: () => void;
 }
 
 export function TranscriptPanel({
   segments,
   participants,
+  chapters,
   bookmarks,
   onToggleBookmark,
   selectedSpeakerId,
   onSpeakerFilterChange,
   searchInputRef,
   externalScrollTarget,
+  activeTab,
+  onTabChange,
+  onJumpToCitation,
+  askFredMessages,
+  askFredPending,
+  askFredError,
+  onAskQuestion,
+  onAskRetry,
+  onAskClear,
 }: TranscriptPanelProps) {
   const { currentTimeMs, isPlaying, seekTo } = usePlayback();
 
-  const [tab, setTab] = useState<"transcript" | "askfred">("transcript");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeMatchIdx, setActiveMatchIdx] = useState(0);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
@@ -109,14 +130,14 @@ export function TranscriptPanel({
 
   // Auto-scroll active segment during playback when enabled
   useEffect(() => {
-    if (!autoScrollEnabled || !activeSegment || tab !== "transcript") return;
+    if (!autoScrollEnabled || !activeSegment || activeTab !== "transcript") return;
     if (!isPlaying) return;
     scrollToSegmentId(activeSegment.id);
-  }, [activeSegment, autoScrollEnabled, isPlaying, scrollToSegmentId, tab]);
+  }, [activeSegment, activeTab, autoScrollEnabled, isPlaying, scrollToSegmentId]);
 
-  // Handle explicit external jumps (from summary points, chapters, or action items)
+  // Handle explicit external jumps (from summary points, chapters, action items, or AskFred citations)
   useEffect(() => {
-    if (!externalScrollTarget) return;
+    if (activeTab !== "transcript" || !externalScrollTarget) return;
     if (externalScrollTarget.segmentId) {
       scrollToSegmentId(externalScrollTarget.segmentId);
       return;
@@ -130,7 +151,7 @@ export function TranscriptPanel({
         scrollToSegmentId(targetSeg.id);
       }
     }
-  }, [externalScrollTarget, scrollToSegmentId, segments]);
+  }, [activeTab, externalScrollTarget, scrollToSegmentId, segments]);
 
   const handleUserManualScroll = () => {
     if (isProgrammaticScrollRef.current) return;
@@ -152,12 +173,14 @@ export function TranscriptPanel({
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
       {/* Top Tabs */}
       <div className="flex items-center justify-between border-b border-ff-border px-4">
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-5" role="tablist" aria-label="Transcript and AskFred tabs">
           <button
             type="button"
-            onClick={() => setTab("transcript")}
+            role="tab"
+            aria-selected={activeTab === "transcript"}
+            onClick={() => onTabChange("transcript")}
             className={`inline-flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition-colors ${
-              tab === "transcript"
+              activeTab === "transcript"
                 ? "border-ff-accent text-ff-accent"
                 : "border-transparent text-ff-textMuted hover:text-ff-text"
             }`}
@@ -167,34 +190,38 @@ export function TranscriptPanel({
           </button>
           <button
             type="button"
-            onClick={() => setTab("askfred")}
+            role="tab"
+            aria-selected={activeTab === "askfred"}
+            onClick={() => onTabChange("askfred")}
             className={`inline-flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition-colors ${
-              tab === "askfred"
+              activeTab === "askfred"
                 ? "border-ff-accent text-ff-accent"
                 : "border-transparent text-ff-textMuted hover:text-ff-text"
             }`}
           >
             <Bot className="h-3.5 w-3.5" />
             AskFred
-            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-ff-textMuted">
-              Soon
-            </span>
+            {askFredMessages.length > 0 && (
+              <span className="rounded-full bg-ff-accentSoft px-1.5 py-0.2 text-[11px] font-semibold text-ff-accent">
+                {Math.ceil(askFredMessages.filter((m) => m.role === "user").length)}
+              </span>
+            )}
           </button>
         </div>
       </div>
 
-      {tab === "askfred" ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ff-accentSoft text-ff-accent">
-            <Bot className="h-5 w-5" />
-          </div>
-          <h3 className="text-[14px] font-semibold text-ff-text">
-            AskFred AI Assistant — Coming Soon
-          </h3>
-          <p className="mt-1 max-w-sm text-xs leading-5 text-ff-textMuted">
-            Interactive AI meeting Q&amp;A is coming soon. Use Transcript Search or Ctrl+K Global Search to jump directly to any quote or topic.
-          </p>
-        </div>
+      {activeTab === "askfred" ? (
+        <AskFredPanel
+          chapters={chapters}
+          participants={participants}
+          messages={askFredMessages}
+          isPending={askFredPending}
+          errorMessage={askFredError}
+          onSendQuestion={onAskQuestion}
+          onRetry={onAskRetry}
+          onClearConversation={onAskClear}
+          onJumpToCitation={onJumpToCitation}
+        />
       ) : (
         <>
           <TranscriptSearchBar

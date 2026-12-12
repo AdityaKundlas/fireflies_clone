@@ -227,4 +227,83 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     await page.goto("/integrations");
     await expect(page.getByText(/out of scope/i)).toHaveCount(0);
   });
+
+  test("AskFred tab supports grounded answers, citations, tab/meeting isolation, retry, and mobile layout", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/meetings/1");
+
+    // 1. Open AskFred tab & verify suggested questions derived from meeting #1
+    await page.getByRole("tab", { name: /AskFred/i }).click();
+    await expect(page.getByText("Ask anything about this meeting")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /What was discussed about Q4 Scope & Checkout v2 Readiness/i })
+    ).toBeVisible();
+
+    // 2. Ask custom technical question -> verify fallback label & clickable citation
+    const composer = page.getByLabel("Ask anything about this meeting");
+    await composer.fill("How are webhook HMAC signatures handled?");
+    await composer.press("Enter");
+
+    await expect(page.getByText(/Meeting Data Fallback|Transcript Search Fallback/i)).toBeVisible();
+    const citationBtn = page.getByRole("button", { name: /00:23.*Aditya Kundlas/i }).first();
+    await expect(citationBtn).toBeVisible();
+
+    // 3. Click citation -> seeks playback, switches to Transcript tab, activates segment
+    await citationBtn.click();
+    await expect(page.getByText("00:23 / 01:30")).toBeVisible();
+    await expect(page.locator('[data-active="true"]')).toContainText("HMAC signature");
+
+    // 4. Return to AskFred -> conversation is preserved
+    await page.getByRole("tab", { name: /AskFred/i }).click();
+    await expect(page.getByText("How are webhook HMAC signatures handled?")).toBeVisible();
+
+    // 5. Off-topic question -> honest unanswerable state without fabricated citations
+    await composer.fill("What is the weather in Tokyo today?");
+    await composer.press("Enter");
+    await expect(page.getByText("Not covered in meeting")).toBeVisible();
+
+    // 6. Network error & retry recovery + prevent duplicate submission while pending
+    let failNextAsk = true;
+    await page.route("**/api/v1/meetings/1/ask", async (route) => {
+      if (failNextAsk) {
+        failNextAsk = false;
+        await route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Simulated temporary error" }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await composer.fill("What were the key decisions?");
+    await composer.press("Enter");
+    await expect(page.getByText("Simulated temporary error")).toBeVisible();
+    await page.getByRole("button", { name: "Retry", exact: true }).click();
+    await page.unroute("**/api/v1/meetings/1/ask");
+    await expect(page.getByText(/Confirmed decisions/i)).toBeVisible();
+
+    // 7. Switching to Meeting #2 keeps conversations isolated, returning restores #1
+    await page.goto("/meetings/2");
+    await page.getByRole("tab", { name: /AskFred/i }).click();
+    await expect(page.getByText("Ask anything about this meeting")).toBeVisible();
+    await expect(page.getByText("How are webhook HMAC signatures handled?")).toHaveCount(0);
+
+    // 8. Clicking suggested question on Meeting #2 works and New Chat clears
+    await page.getByRole("button", { name: "What are the action items?" }).click();
+    await expect(page.getByText(/Action items for this meeting/i)).toBeVisible();
+    await page.getByRole("button", { name: "New Chat" }).click();
+    await expect(page.getByText("Ask anything about this meeting")).toBeVisible();
+
+    // 9. Mobile 390px AskFred check (no overflow, composer accessible)
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(mobileOverflow).toBe(false);
+    await expect(page.getByLabel("Ask anything about this meeting")).toBeVisible();
+  });
 });

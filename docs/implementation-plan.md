@@ -84,6 +84,17 @@
 
 ---
 
+## Phase 6.5 — Bonus Enhancements (`feature/development`)
+- [x] **Priority 1 — AskFred AI-Powered Meeting Q&A:**
+  - [x] Milestone A: Gemini OpenAI-compatible backend (`gemini-3.5-flash-lite`), grounded prompt & citation validator, intelligent FTS5 + metadata fallback, bounded rate/concurrency limiters, and 6 mocked/fallback `pytest` suites
+  - [x] Milestone B: `AskFredPanel`, suggested questions, clickable `PlaybackContext` timestamp citations, tab/meeting conversation isolation, Vitest & Playwright E2E coverage, and live Gemini verification
+- [ ] **Priority 2:** Meeting tags and topic-based filtering
+- [ ] **Priority 3:** PDF export
+- [ ] **Priority 4:** Realistic synthetic spoken meeting audio aligned with transcript timestamps
+- [ ] **Priority 5:** Transcript highlights and comments (time permitting)
+
+---
+
 ## Phase 7 — Delivery & Deployment Prep
 - [ ] Finalize `README.md` (with real screenshots of the running app) and `docs/interview-guide.md`
 - [ ] Prepare deployment config (Docker/Render/Vercel configs & `.env.example` verification)

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AvatarBadge } from "@/components/ui/AvatarBadge";
 import { Modal } from "@/components/ui/Modal";
 import { ActionItemsSection } from "@/features/action-items/ActionItemsSection";
+import { useAskFredConversation } from "@/features/askfred/useAskFredConversation";
 import { ChaptersSection } from "@/features/chapters/ChaptersSection";
 import { DeleteMeetingDialog } from "@/features/meetings/DeleteMeetingDialog";
 import { EditMeetingDialog } from "@/features/meetings/EditMeetingDialog";
@@ -75,6 +76,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
   const { currentTimeMs } = usePlayback();
 
   const [panelMode, setPanelMode] = useState<NotepadPanelMode>("split");
+  const [rightTab, setRightTab] = useState<"transcript" | "askfred">("transcript");
   const [selectedSpeakerId, setSelectedSpeakerId] = useState<number | null>(null);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -85,6 +87,8 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
     timestampMs?: number | null;
     nonce: number;
   } | null>(null);
+
+  const askFred = useAskFredConversation(meeting.id);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -174,6 +178,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
     if (panelMode === "summary") {
       setPanelMode("split");
     }
+    setRightTab("transcript");
     setScrollTarget({ segmentId, timestampMs, nonce: Date.now() });
   };
 
@@ -184,6 +189,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
       <NotepadShortcuts
         onFocusTranscriptSearch={() => {
           if (panelMode === "summary") setPanelMode("split");
+          setRightTab("transcript");
           window.setTimeout(() => searchInputRef.current?.focus(), 20);
         }}
       />
@@ -306,6 +312,7 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
                 <TranscriptPanel
                   segments={segments}
                   participants={meeting.participants}
+                  chapters={meeting.chapters}
                   bookmarks={meeting.bookmarks}
                   onToggleBookmark={(segment, existing) =>
                     toggleBookmarkMutation.mutate({ segment, existing })
@@ -314,6 +321,17 @@ function NotepadWorkspaceInner({ meeting }: { meeting: MeetingDetail }) {
                   onSpeakerFilterChange={setSelectedSpeakerId}
                   searchInputRef={searchInputRef}
                   externalScrollTarget={scrollTarget}
+                  activeTab={rightTab}
+                  onTabChange={setRightTab}
+                  onJumpToCitation={(segmentId, timestampMs) =>
+                    handleJumpToSegment(segmentId, timestampMs)
+                  }
+                  askFredMessages={askFred.messages}
+                  askFredPending={askFred.isPending}
+                  askFredError={askFred.errorMessage}
+                  onAskQuestion={askFred.sendQuestion}
+                  onAskRetry={askFred.retryLastFailed}
+                  onAskClear={askFred.clearConversation}
                 />
               )}
             </section>

@@ -45,3 +45,15 @@ This document captures key engineering decisions, alternatives considered, trade
 - **Alternatives:** Optimistic updates everywhere or no optimistic updates at all.
 - **Trade-offs:** Slightly more mutation boilerplate for action items (`onMutate` / `onError` / `onSettled`).
 - **Reason:** Matches user expectations for interactive checklists while keeping multi-entity state deterministic.
+
+### ADR-07: Direct Bounded-Context LLM + Deterministic Fallback for AskFred
+- **Problem:** Add grounded AskFred Q&A with clickable timestamp citations and Google Gemini integration without introducing vector databases, LangChain, or Redis, and without breaking when an API key is unavailable or free-tier quota is exhausted.
+- **Chosen Solution:** Use the existing `httpx` library to call Google Gemini's OpenAI-compatible endpoint (`gemini-3.5-flash-lite`) with complete meeting context when within `24,000` chars (or meeting-scoped SQLite FTS5 excerpt selection for larger meetings), strict server-side citation ID resolution against SQLite, an in-memory sliding-window rate & concurrency limiter, session-scoped `useAskFredConversation` frontend state keyed by `meetingId`, and a clearly labeled deterministic fallback (`Meeting Data Fallback` / `Transcript Search Fallback`).
+- **Alternatives:** LangChain + Chroma/FAISS embeddings + Redis rate limiting; or client-side Gemini calls; or persisting chat history tables in SQLite.
+- **Trade-offs & Honest Limitations:**
+  - *Direct context vs vector RAG:* Single-meeting transcripts fit comfortably inside Gemini's context window with zero embedding sync bugs; very long transcripts rely on FTS5/keyword pruning and disclose subset coverage.
+  - *Citation ID validation vs factual entailment:* Resolving integer `cited_sequences` against SQLite guarantees every timestamp, speaker name, and quote belongs to an actual turn in that meeting, but does not mathematically verify every nuance of natural-language prose.
+  - *Prompt-injection delimiters:* Wrapping meeting data and questions in `<meeting_data>`/`<user_question>` tags with no tool access reduces injection risk at the application boundary, though no LLM system prompt can guarantee 100% immunity against adversarial text.
+  - *In-memory rate limiting:* Bounded `OrderedDict` sliding windows protect free-tier quota (~15 RPM on Google AI Studio; defaulted conservatively to 12 global / 10 per-client RPM) with zero Redis overhead, but reset on process restart and assume a single backend instance.
+  - *Session conversation state:* Keeping chat threads in an epoch-guarded session store avoids schema bloat while keeping tab switching and cross-meeting isolation seamless; full browser reloads start a fresh chat.
+- **Reason:** Delivers genuine Gemini-powered grounded Q&A, zero-key resilience, and verifiable timestamps inside the existing modular monolith.

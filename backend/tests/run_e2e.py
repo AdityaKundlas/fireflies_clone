@@ -55,6 +55,7 @@ def main() -> int:
     os.environ["DATABASE_URL"] = db_url
     os.environ["FRONTEND_URL"] = "http://localhost:3010"
     os.environ["ENVIRONMENT"] = "development"
+    os.environ["LLM_API_KEY"] = ""
 
     from app.core.config import get_settings
 
