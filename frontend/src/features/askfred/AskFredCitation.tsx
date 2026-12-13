@@ -5,21 +5,31 @@ import { formatMsToTimestamp } from "@/lib/format";
 import type { AskCitation } from "@/types/api";
 
 interface AskFredCitationProps {
+  index?: number;
   citation: AskCitation;
   onSelect: (citation: AskCitation) => void;
 }
 
-export function AskFredCitation({ citation, onSelect }: AskFredCitationProps) {
+export function AskFredCitation({
+  index,
+  citation,
+  onSelect,
+}: AskFredCitationProps) {
   return (
     <button
       type="button"
       onClick={() => onSelect(citation)}
       title={`Jump to ${formatMsToTimestamp(citation.start_ms)} in transcript`}
-      className="group flex w-full flex-col gap-1 rounded-md border border-ff-border bg-ff-subtle/70 px-2.5 py-2 text-left transition-colors hover:border-ff-accentBorder hover:bg-ff-accentSoft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent"
+      className="group flex w-full flex-col gap-1 rounded-lg border border-ff-borderSubtle bg-ff-subtle/60 px-3 py-2 text-left transition-colors hover:border-ff-accentBorder hover:bg-ff-accentSoft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded bg-ff-accentSoft px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ff-timestamp">
+          {index !== undefined && (
+            <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-ff-accentSoft px-1 font-mono text-[10px] font-semibold text-ff-accent">
+              {index}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-ff-timestamp tabular-nums">
             <Play className="h-2.5 w-2.5 fill-current" />
             {formatMsToTimestamp(citation.start_ms)}
           </span>

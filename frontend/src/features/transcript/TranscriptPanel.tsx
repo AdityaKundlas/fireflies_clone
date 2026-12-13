@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownCircle, Bot, FileText } from "lucide-react";
+import { FileText, RefreshCw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AskFredPanel } from "@/features/askfred/AskFredPanel";
 import type { AskChatMessage } from "@/features/askfred/askFredUtils";
@@ -20,7 +20,11 @@ interface TranscriptPanelProps {
   selectedSpeakerId: number | null;
   onSpeakerFilterChange: (participantId: number | null) => void;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
-  externalScrollTarget?: { segmentId?: number | null; timestampMs?: number | null; nonce: number } | null;
+  externalScrollTarget?: {
+    segmentId?: number | null;
+    timestampMs?: number | null;
+    nonce: number;
+  } | null;
   activeTab: "transcript" | "askfred";
   onTabChange: (tab: "transcript" | "askfred") => void;
   onJumpToCitation: (segmentId: number, timestampMs: number) => void;
@@ -73,6 +77,14 @@ export function TranscriptPanel({
     },
     []
   );
+
+  const roleByParticipantId = useMemo(() => {
+    const map = new Map<number, string | null>();
+    for (const p of participants) {
+      map.set(p.id, p.role);
+    }
+    return map;
+  }, [participants]);
 
   const visibleSegments = useMemo(() => {
     if (selectedSpeakerId === null) return segments;
@@ -128,14 +140,12 @@ export function TranscriptPanel({
     };
   }, []);
 
-  // Auto-scroll active segment during playback when enabled
   useEffect(() => {
     if (!autoScrollEnabled || !activeSegment || activeTab !== "transcript") return;
     if (!isPlaying) return;
     scrollToSegmentId(activeSegment.id);
   }, [activeSegment, activeTab, autoScrollEnabled, isPlaying, scrollToSegmentId]);
 
-  // Handle explicit external jumps (from summary points, chapters, action items, or AskFred citations)
   useEffect(() => {
     if (activeTab !== "transcript" || !externalScrollTarget) return;
     if (externalScrollTarget.segmentId) {
@@ -171,17 +181,21 @@ export function TranscriptPanel({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
-      {/* Top Tabs */}
-      <div className="flex items-center justify-between border-b border-ff-border px-4">
-        <div className="flex items-center gap-5" role="tablist" aria-label="Transcript and AskFred tabs">
+      {/* Top Tabs matching 1:57 / 2:30 */}
+      <div className="flex items-center justify-between border-b border-ff-borderSubtle px-5">
+        <div
+          className="flex items-center gap-6"
+          role="tablist"
+          aria-label="Transcript and AskFred tabs"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "transcript"}
             onClick={() => onTabChange("transcript")}
-            className={`inline-flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors ${
               activeTab === "transcript"
-                ? "border-ff-accent text-ff-accent"
+                ? "border-ff-accent text-ff-text"
                 : "border-transparent text-ff-textMuted hover:text-ff-text"
             }`}
           >
@@ -193,13 +207,13 @@ export function TranscriptPanel({
             role="tab"
             aria-selected={activeTab === "askfred"}
             onClick={() => onTabChange("askfred")}
-            className={`inline-flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors ${
               activeTab === "askfred"
-                ? "border-ff-accent text-ff-accent"
+                ? "border-ff-accent text-ff-text"
                 : "border-transparent text-ff-textMuted hover:text-ff-text"
             }`}
           >
-            <Bot className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 text-ff-accent" />
             AskFred
             {askFredMessages.length > 0 && (
               <span className="rounded-full bg-ff-accentSoft px-1.5 py-0.2 text-[11px] font-semibold text-ff-accent">
@@ -241,7 +255,7 @@ export function TranscriptPanel({
             ref={scrollContainerRef}
             onWheel={handleUserManualScroll}
             onTouchMove={handleUserManualScroll}
-            className="flex-1 overflow-y-auto px-3 py-3 space-y-1"
+            className="ff-scrollbar flex-1 overflow-y-auto px-3 py-3 space-y-1"
           >
             {visibleSegments.length === 0 ? (
               <div className="py-12 text-center text-xs text-ff-textMuted">
@@ -258,6 +272,7 @@ export function TranscriptPanel({
                   <TranscriptSegmentRow
                     key={seg.id}
                     segment={seg}
+                    speakerRole={roleByParticipantId.get(seg.participant_id)}
                     isActive={activeSegment?.id === seg.id}
                     bookmark={bookmarkBySegmentId.get(seg.id)}
                     searchQuery=""
@@ -274,6 +289,7 @@ export function TranscriptPanel({
                 <TranscriptSegmentRow
                   key={seg.id}
                   segment={seg}
+                  speakerRole={roleByParticipantId.get(seg.participant_id)}
                   isActive={activeSegment?.id === seg.id}
                   bookmark={bookmarkBySegmentId.get(seg.id)}
                   searchQuery={searchQuery}
@@ -289,20 +305,22 @@ export function TranscriptPanel({
             )}
           </div>
 
+          {/* Floating Sync with audio pill matching 2:07 */}
           {!autoScrollEnabled && (
-            <div className="pointer-events-none absolute bottom-4 left-0 right-0 flex justify-center">
+            <div className="pointer-events-none absolute bottom-4 right-5 flex justify-end">
               <button
                 type="button"
+                aria-label="Follow Playback"
                 onClick={() => {
                   setAutoScrollEnabled(true);
                   if (activeSegment) {
                     scrollToSegmentId(activeSegment.id);
                   }
                 }}
-                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-ff-accent px-3.5 py-1.5 text-xs font-medium text-white shadow-lg hover:bg-ff-accentHover transition-colors"
+                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-ff-border bg-white px-3 py-1.5 text-xs font-medium text-ff-textSecondary shadow-ff-popover hover:border-ff-accentBorder hover:text-ff-accent transition-colors"
               >
-                <ArrowDownCircle className="h-3.5 w-3.5" />
-                Follow Playback
+                <RefreshCw className="h-3 w-3 text-ff-accent" />
+                <span>Sync with audio</span>
               </button>
             </div>
           )}

@@ -2,13 +2,18 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckSquare, Edit3, Plus, Square, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { formatMsToTimestamp } from "@/lib/format";
 import { usePlayback } from "@/features/playback/PlaybackContext";
 import { findActiveSegment } from "@/features/playback/playbackUtils";
 import { useToast } from "@/providers/ToastProvider";
-import type { ActionItem, MeetingDetail, Participant, TranscriptSegment } from "@/types/api";
+import type {
+  ActionItem,
+  MeetingDetail,
+  Participant,
+  TranscriptSegment,
+} from "@/types/api";
 
 interface ActionItemsSectionProps {
   meetingId: number;
@@ -148,20 +153,38 @@ export function ActionItemsSection({
 
   const pendingCount = actionItems.filter((a) => a.status === "pending").length;
 
+  // Group tasks by assignee matching Fireflies 2:07 demo
+  const groupedItems = useMemo(() => {
+    const groups = new Map<string, ActionItem[]>();
+    for (const item of actionItems) {
+      const label = item.assignee_name || "Unassigned";
+      const list = groups.get(label);
+      if (list) list.push(item);
+      else groups.set(label, [item]);
+    }
+    return Array.from(groups.entries()).map(([assignee, items]) => ({
+      assignee,
+      items,
+    }));
+  }, [actionItems]);
+
   return (
-    <section className="space-y-3">
+    <section className="space-y-4 border-t border-ff-borderSubtle pt-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <CheckSquare className="h-4 w-4 text-ff-accent" />
-          <h2 className="text-[14px] font-semibold text-ff-text">
-            Action Items ({pendingCount} open / {actionItems.length} total)
+          <h2 className="text-[15px] font-semibold text-ff-text">
+            Action Items
           </h2>
+          <span className="text-xs text-ff-textMuted">
+            ({pendingCount} open / {actionItems.length} total)
+          </span>
         </div>
 
         <button
           type="button"
           onClick={() => setAdding((prev) => !prev)}
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-ff-border px-2 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+          className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
         >
           <Plus className="h-3 w-3" />
           New Task
@@ -232,161 +255,171 @@ export function ActionItemsSection({
         </form>
       )}
 
-      <div className="space-y-2">
-        {actionItems.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-ff-border p-3 text-xs text-ff-textMuted">
-            No action items recorded yet. Click New Task to add one.
-          </p>
-        ) : (
-          actionItems.map((item) => {
-            const isEditing = editingId === item.id;
-            const isDone = item.status === "completed";
+      {actionItems.length === 0 ? (
+        <p className="text-xs text-ff-textMuted">
+          No action items recorded yet. Click New Task to add one.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {groupedItems.map((group) => (
+            <div key={group.assignee} className="space-y-1.5">
+              <h3 className="text-[13px] font-semibold text-ff-text">
+                {group.assignee}
+              </h3>
 
-            if (isEditing) {
-              return (
-                <form
-                  key={item.id}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!editDesc.trim()) return;
-                    editMutation.mutate(item.id);
-                  }}
-                  className="rounded-lg border border-ff-accentBorder bg-white p-3 space-y-2"
-                >
-                  <input
-                    type="text"
-                    value={editDesc}
-                    onChange={(e) => setEditDesc(e.target.value)}
-                    className="h-8 w-full rounded border border-ff-border px-2.5 text-xs focus:border-ff-accent focus:outline-none"
-                  />
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={editAssigneeId}
-                      onChange={(e) => setEditAssigneeId(e.target.value)}
-                      className="h-7 rounded border border-ff-border bg-white px-2 text-xs"
-                    >
-                      <option value="">Unassigned</option>
-                      {participants.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="date"
-                      value={editDueDate}
-                      onChange={(e) => setEditDueDate(e.target.value)}
-                      className="h-7 rounded border border-ff-border bg-white px-2 text-xs"
-                    />
-                    <div className="ml-auto flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setEditingId(null)}
-                        className="h-7 rounded border border-ff-border px-2.5 text-xs text-ff-textSecondary"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={editMutation.isPending}
-                        className="h-7 rounded bg-ff-accent px-3 text-xs font-medium text-white"
-                      >
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              );
-            }
+              <div className="space-y-1 pl-1">
+                {group.items.map((item) => {
+                  const isEditing = editingId === item.id;
+                  const isDone = item.status === "completed";
 
-            return (
-              <div
-                key={item.id}
-                className="group flex items-start gap-2.5 rounded-lg border border-ff-border bg-white p-3 hover:border-ff-accentBorder/70 transition-colors"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleMutation.mutate(item)}
-                  aria-label={
-                    isDone ? "Reopen action item" : "Complete action item"
-                  }
-                  className={`mt-0.5 shrink-0 ${
-                    isDone
-                      ? "text-emerald-600"
-                      : "text-ff-textMuted hover:text-ff-accent"
-                  }`}
-                >
-                  {isDone ? (
-                    <CheckSquare className="h-4 w-4" />
-                  ) : (
-                    <Square className="h-4 w-4" />
-                  )}
-                </button>
-
-                <div className="min-w-0 flex-1">
-                  <p
-                    className={`text-[13px] leading-snug ${
-                      isDone ? "line-through text-ff-textMuted" : "text-ff-text"
-                    }`}
-                  >
-                    {item.description}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-ff-textMuted">
-                    {item.assignee_name && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ff-subtle px-2 py-0.5 font-medium text-ff-textSecondary border border-ff-border">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{
-                            backgroundColor: item.assignee_avatar_color || "#6B4EFF",
-                          }}
-                        />
-                        {item.assignee_name}
-                      </span>
-                    )}
-                    {item.due_date && <span>Due {item.due_date}</span>}
-                    {item.source_start_ms !== null && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          seekTo(item.source_start_ms!);
-                          onJumpToSource(item.source_segment_id, item.source_start_ms);
+                  if (isEditing) {
+                    return (
+                      <form
+                        key={item.id}
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!editDesc.trim()) return;
+                          editMutation.mutate(item.id);
                         }}
-                        className="rounded bg-ff-accentSoft px-1.5 py-0.5 font-mono font-medium text-ff-timestamp hover:bg-ff-accent hover:text-white transition-colors"
+                        className="rounded-lg border border-ff-accentBorder bg-white p-3 space-y-2"
                       >
-                        Source {formatMsToTimestamp(item.source_start_ms)}
-                      </button>
-                    )}
-                  </div>
-                </div>
+                        <input
+                          type="text"
+                          value={editDesc}
+                          onChange={(e) => setEditDesc(e.target.value)}
+                          className="h-8 w-full rounded border border-ff-border px-2.5 text-xs focus:border-ff-accent focus:outline-none"
+                        />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={editAssigneeId}
+                            onChange={(e) => setEditAssigneeId(e.target.value)}
+                            className="h-7 rounded border border-ff-border bg-white px-2 text-xs"
+                          >
+                            <option value="">Unassigned</option>
+                            {participants.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="date"
+                            value={editDueDate}
+                            onChange={(e) => setEditDueDate(e.target.value)}
+                            className="h-7 rounded border border-ff-border bg-white px-2 text-xs"
+                          />
+                          <div className="ml-auto flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="h-7 rounded border border-ff-border px-2.5 text-xs text-ff-textSecondary"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={editMutation.isPending}
+                              className="h-7 rounded bg-ff-accent px-3 text-xs font-medium text-white"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    );
+                  }
 
-                <div className="flex shrink-0 items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingId(item.id);
-                      setEditDesc(item.description);
-                      setEditAssigneeId(item.assignee_id ? String(item.assignee_id) : "");
-                      setEditDueDate(item.due_date || "");
-                    }}
-                    aria-label="Edit action item"
-                    className="rounded p-1 text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteMutation.mutate(item.id)}
-                    aria-label="Delete action item"
-                    className="rounded p-1 text-ff-textMuted hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                  return (
+                    <div
+                      key={item.id}
+                      className="group flex items-start justify-between gap-2 rounded-md px-2 py-1 hover:bg-ff-subtle transition-colors"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleMutation.mutate(item)}
+                          aria-label={
+                            isDone ? "Reopen action item" : "Complete action item"
+                          }
+                          className={`mt-1 shrink-0 ${
+                            isDone
+                              ? "text-emerald-600"
+                              : "text-ff-textMuted hover:text-ff-accent"
+                          }`}
+                        >
+                          {isDone ? (
+                            <CheckSquare className="h-3.5 w-3.5" />
+                          ) : (
+                            <Square className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+
+                        <div className="min-w-0 flex-1 text-[14px] leading-[1.6]">
+                          <span
+                            className={
+                              isDone
+                                ? "line-through text-ff-textMuted"
+                                : "text-ff-textSecondary"
+                            }
+                          >
+                            {item.description}
+                          </span>
+                          {item.due_date && (
+                            <span className="ml-1.5 text-xs text-ff-textMuted">
+                              · Due {item.due_date}
+                            </span>
+                          )}
+                          {item.source_start_ms !== null && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                seekTo(item.source_start_ms!);
+                                onJumpToSource(
+                                  item.source_segment_id,
+                                  item.source_start_ms
+                                );
+                              }}
+                              className="ml-1.5 inline font-mono text-[12px] font-medium text-ff-timestamp hover:underline tabular-nums"
+                            >
+                              ({formatMsToTimestamp(item.source_start_ms)})
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setEditDesc(item.description);
+                            setEditAssigneeId(
+                              item.assignee_id ? String(item.assignee_id) : ""
+                            );
+                            setEditDueDate(item.due_date || "");
+                          }}
+                          aria-label="Edit action item"
+                          className="rounded p-1 text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteMutation.mutate(item.id)}
+                          aria-label="Delete action item"
+                          className="rounded p-1 text-ff-textMuted hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })
-        )}
-      </div>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

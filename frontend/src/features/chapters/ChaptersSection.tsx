@@ -37,7 +37,10 @@ export function ChaptersSection({
   const createMutation = useMutation({
     mutationFn: () => {
       const startMs = Math.max(0, Math.round(Number(startSec || 0) * 1000));
-      const endMs = Math.max(startMs + 1000, Math.round(Number(endSec || 30) * 1000));
+      const endMs = Math.max(
+        startMs + 1000,
+        Math.round(Number(endSec || 30) * 1000)
+      );
       return api.createChapter(meetingId, {
         title: title.trim(),
         start_ms: startMs,
@@ -73,12 +76,12 @@ export function ChaptersSection({
   });
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 border-t border-ff-borderSubtle pt-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <BookmarkCheck className="h-4 w-4 text-ff-accent" />
-          <h2 className="text-[14px] font-semibold text-ff-text">
-            Chapters &amp; Topics ({chapters.length})
+          <h2 className="text-[15px] font-semibold text-ff-text">
+            Topics &amp; Chapters ({chapters.length})
           </h2>
         </div>
 
@@ -96,14 +99,14 @@ export function ChaptersSection({
             );
             setAdding((prev) => !prev);
           }}
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-ff-border px-2 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+          className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
         >
           <Plus className="h-3 w-3" />
           Add Chapter
         </button>
       </div>
 
-      {/* Topic Pills */}
+      {/* Topic Jump Pills */}
       {chapters.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {chapters.map((chap) => {
@@ -116,10 +119,10 @@ export function ChaptersSection({
                   seekTo(chap.start_ms);
                   onSeekChapter?.(chap.start_ms);
                 }}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                   isActive
                     ? "border-ff-accentBorder bg-ff-accentSoft text-ff-accent"
-                    : "border-ff-border bg-ff-subtle text-ff-textSecondary hover:bg-ff-hover"
+                    : "border-ff-border bg-white text-ff-textSecondary hover:bg-ff-subtle"
                 }`}
               >
                 {chap.title}
@@ -186,21 +189,17 @@ export function ChaptersSection({
         </form>
       )}
 
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         {chapters.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-ff-border p-3 text-xs text-ff-textMuted">
-            No chapters defined yet.
-          </p>
+          <p className="text-xs text-ff-textMuted">No chapters defined yet.</p>
         ) : (
           chapters.map((chap) => {
             const isActive = activeChapter?.id === chap.id;
             return (
               <div
                 key={chap.id}
-                className={`group flex items-start justify-between gap-2 rounded-lg border px-3 py-2.5 transition-colors ${
-                  isActive
-                    ? "border-ff-accentBorder bg-ff-accentSoft/60"
-                    : "border-ff-border bg-white hover:bg-ff-subtle"
+                className={`group flex items-start justify-between gap-2 rounded-lg px-2.5 py-2 transition-colors ${
+                  isActive ? "bg-ff-accentSoft/60" : "hover:bg-ff-subtle"
                 }`}
               >
                 <button
@@ -209,15 +208,17 @@ export function ChaptersSection({
                     seekTo(chap.start_ms);
                     onSeekChapter?.(chap.start_ms);
                   }}
-                  className="flex flex-1 items-start gap-3 text-left"
+                  className="flex flex-1 items-start gap-2.5 text-left"
                 >
-                  <span className="mt-0.5 shrink-0 rounded bg-ff-subtle px-1.5 py-0.5 font-mono text-[11px] font-medium text-ff-timestamp">
+                  <span className="mt-0.5 shrink-0 font-mono text-[12px] font-medium text-ff-timestamp tabular-nums">
                     {formatMsToTimestamp(chap.start_ms)}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-ff-text">{chap.title}</p>
+                    <p className="text-[13.5px] font-medium text-ff-text">
+                      {chap.title}
+                    </p>
                     {chap.description && (
-                      <p className="mt-0.5 text-xs text-ff-textMuted">
+                      <p className="mt-0.5 text-xs leading-relaxed text-ff-textMuted">
                         {chap.description}
                       </p>
                     )}
@@ -227,7 +228,7 @@ export function ChaptersSection({
                   type="button"
                   onClick={() => deleteMutation.mutate(chap.id)}
                   aria-label={`Delete chapter ${chap.title}`}
-                  className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 rounded p-1 text-ff-textMuted hover:bg-red-50 hover:text-red-600 transition-opacity"
+                  className="rounded p-1 text-ff-textMuted opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 hover:bg-red-50 hover:text-red-600 transition-opacity"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

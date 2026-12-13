@@ -13,6 +13,7 @@ import type { Bookmark, TranscriptSegment } from "@/types/api";
 
 interface TranscriptSegmentRowProps {
   segment: TranscriptSegment;
+  speakerRole?: string | null;
   isActive: boolean;
   bookmark?: Bookmark;
   searchQuery: string;
@@ -25,6 +26,7 @@ interface TranscriptSegmentRowProps {
 
 export function TranscriptSegmentRow({
   segment,
+  speakerRole,
   isActive,
   bookmark,
   searchQuery,
@@ -46,7 +48,11 @@ export function TranscriptSegmentRow({
     onSuccess: (updated) => {
       queryClient.setQueryData(
         ["transcript", segment.meeting_id],
-        (prev: { meeting_id: number; segments: TranscriptSegment[]; total: number } | undefined) => {
+        (
+          prev:
+            | { meeting_id: number; segments: TranscriptSegment[]; total: number }
+            | undefined
+        ) => {
           if (!prev) return prev;
           return {
             ...prev,
@@ -81,10 +87,8 @@ export function TranscriptSegmentRow({
       ref={(el) => registerRef(segment.id, el)}
       data-segment-id={segment.id}
       data-active={isActive ? "true" : "false"}
-      className={`group rounded-lg border-l-2 px-3.5 py-2.5 transition-colors ${
-        isActive
-          ? "border-l-ff-accent bg-ff-accentSoft"
-          : "border-l-transparent hover:bg-ff-subtle"
+      className={`group rounded-lg px-3.5 py-2.5 transition-colors ${
+        isActive ? "bg-ff-accentSoft/75" : "hover:bg-ff-subtle/80"
       }`}
     >
       <div className="flex items-start gap-2.5">
@@ -92,18 +96,24 @@ export function TranscriptSegmentRow({
           name={segment.speaker_name}
           color={segment.speaker_avatar_color}
           size="sm"
+          shape="circle"
         />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <span className="truncate text-[13px] font-semibold text-ff-text">
                 {segment.speaker_name}
               </span>
+              {speakerRole && (
+                <span className="hidden sm:inline truncate text-xs text-ff-textMuted">
+                  | {speakerRole}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => onSeekSegment(segment)}
-                className="shrink-0 rounded px-1 py-0.5 font-mono text-[11px] font-medium text-ff-timestamp hover:bg-white hover:underline tabular-nums"
+                className="shrink-0 rounded px-1 py-0.5 font-mono text-[11px] font-medium text-ff-timestamp hover:underline tabular-nums"
               >
                 {formatMsToTimestamp(segment.start_ms)}
               </button>
@@ -170,7 +180,7 @@ export function TranscriptSegmentRow({
                 rows={3}
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
-                className="w-full rounded-md border border-ff-accentBorder bg-white p-2 text-[13.5px] leading-relaxed text-ff-text focus:border-ff-accent focus:outline-none"
+                className="w-full rounded-md border border-ff-accentBorder bg-white p-2 text-[14px] leading-relaxed text-ff-text focus:border-ff-accent focus:outline-none"
               />
               <div className="flex justify-end gap-1.5">
                 <button
@@ -194,7 +204,7 @@ export function TranscriptSegmentRow({
           ) : (
             <p
               onClick={() => onSeekSegment(segment)}
-              className="mt-1 cursor-pointer text-[13.5px] leading-relaxed text-ff-textSecondary"
+              className="mt-1 cursor-pointer text-[14px] leading-[1.6] text-ff-textSecondary"
             >
               <HighlightedText
                 text={segment.text}

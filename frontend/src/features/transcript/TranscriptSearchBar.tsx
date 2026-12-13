@@ -32,8 +32,8 @@ export function TranscriptSearchBar({
   const hasQuery = query.trim().length > 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-ff-border bg-white px-4 py-2.5">
-      <div className="relative flex flex-1 min-w-[180px] items-center">
+    <div className="flex flex-wrap items-center gap-2 border-b border-ff-borderSubtle bg-white px-4 py-2.5">
+      <div className="relative flex min-w-[180px] flex-1 items-center">
         <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-ff-textMuted" />
         <input
           ref={inputRef}
@@ -47,9 +47,9 @@ export function TranscriptSearchBar({
               else onNextMatch();
             }
           }}
-          placeholder="Search transcript..."
+          placeholder="Search or jump to keyword..."
           aria-label="Search within transcript"
-          className="h-8 w-full rounded-md border border-ff-border bg-ff-subtle pl-8 pr-28 text-xs text-ff-text placeholder:text-ff-textMuted focus:border-ff-accent focus:bg-white focus:outline-none"
+          className="h-8 w-full rounded-lg border border-ff-border bg-white pl-8 pr-28 text-xs text-ff-text placeholder:text-ff-textMuted focus:border-ff-accent focus:outline-none"
         />
 
         {hasQuery && (
@@ -95,7 +95,7 @@ export function TranscriptSearchBar({
             onSpeakerFilterChange(e.target.value ? Number(e.target.value) : null)
           }
           aria-label="Filter transcript by speaker"
-          className="h-8 rounded-md border border-ff-border bg-white px-2 text-xs text-ff-textSecondary focus:border-ff-accent focus:outline-none"
+          className="h-8 rounded-lg border border-ff-border bg-white px-2.5 text-xs text-ff-textSecondary focus:border-ff-accent focus:outline-none"
         >
           <option value="">All speakers</option>
           {participants.map((p) => (

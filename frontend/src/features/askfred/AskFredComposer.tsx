@@ -1,6 +1,6 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { useState } from "react";
 import {
   MAX_ASK_QUESTION_LENGTH,
@@ -17,7 +17,8 @@ export function AskFredComposer({ isPending, onSubmit }: AskFredComposerProps) {
   const [localError, setLocalError] = useState<string | null>(null);
 
   const trimmed = draft.trim();
-  const canSend = !isPending && trimmed.length >= 2 && trimmed.length <= MAX_ASK_QUESTION_LENGTH;
+  const canSend =
+    !isPending && trimmed.length >= 2 && trimmed.length <= MAX_ASK_QUESTION_LENGTH;
 
   const handleSubmit = async () => {
     const err = validateAskQuestion(draft);
@@ -36,9 +37,9 @@ export function AskFredComposer({ isPending, onSubmit }: AskFredComposerProps) {
         e.preventDefault();
         void handleSubmit();
       }}
-      className="border-t border-ff-border bg-white p-3"
+      className="border-t border-ff-borderSubtle bg-white p-3.5"
     >
-      <div className="rounded-xl border border-ff-border bg-ff-subtle/50 p-2 focus-within:border-ff-accent focus-within:bg-white transition-colors">
+      <div className="rounded-xl border border-ff-border bg-white p-2.5 shadow-ff-card transition-colors focus-within:border-ff-accent focus-within:ring-2 focus-within:ring-ff-accent/15">
         <textarea
           rows={2}
           value={draft}
@@ -56,7 +57,7 @@ export function AskFredComposer({ isPending, onSubmit }: AskFredComposerProps) {
               void handleSubmit();
             }
           }}
-          className="w-full resize-none bg-transparent px-1.5 py-1 text-[13px] leading-relaxed text-ff-text placeholder:text-ff-textMuted focus:outline-none disabled:opacity-60"
+          className="w-full resize-none bg-transparent px-1 py-0.5 text-[13px] leading-relaxed text-ff-text placeholder:text-ff-textMuted focus:outline-none disabled:opacity-60"
         />
 
         <div className="mt-1 flex items-center justify-between gap-2 px-1">
@@ -66,7 +67,9 @@ export function AskFredComposer({ isPending, onSubmit }: AskFredComposerProps) {
             ) : trimmed.length > 850 ? (
               <span
                 className={
-                  trimmed.length > MAX_ASK_QUESTION_LENGTH ? "text-red-600 font-medium" : ""
+                  trimmed.length > MAX_ASK_QUESTION_LENGTH
+                    ? "font-medium text-red-600"
+                    : ""
                 }
               >
                 {trimmed.length}/{MAX_ASK_QUESTION_LENGTH}
@@ -80,9 +83,9 @@ export function AskFredComposer({ isPending, onSubmit }: AskFredComposerProps) {
             type="submit"
             disabled={!canSend}
             aria-label="Send question"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ff-accent text-white transition-colors hover:bg-ff-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ff-accent text-white transition-colors hover:bg-ff-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Send className="h-3.5 w-3.5" />
+            <ArrowUp className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
