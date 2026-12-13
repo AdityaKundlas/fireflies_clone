@@ -201,6 +201,10 @@ Returns downloadable file (`Content-Disposition: attachment; filename="engineeri
 
 Answers natural-language questions grounded exclusively in the selected meeting's transcript, summary, decisions, chapters, and action items. Uses the backend-configured Gemini OpenAI-compatible API (`gemini-3.5-flash-lite`) when `LLM_API_KEY` is present, and automatically degrades to a clearly labeled deterministic fallback when credentials are missing, quota is exhausted, or citation validation fails.
 
+### `POST /api/v1/ask`
+
+Workspace-scoped AskFred endpoint used by the Home assistant and Meetings Library AskFred pane. Retrieves summaries, action items, and FTS5-matched transcript segments across recent meetings (`ASKFRED_MAX_CONTEXT_CHARS` bounded), uses the shared Gemini LLM client and rate/concurrency limiters, resolves clickable cross-meeting citations (`meeting_id`, `meeting_title`, `start_ms`, `quote`), and degrades cleanly to a deterministic workspace search fallback on provider error or missing credentials.
+
 Request (`2..1000` char trimmed `question`; optional `history` up to `6` `user`/`assistant` turns, `extra="forbid"`):
 ```json
 {
