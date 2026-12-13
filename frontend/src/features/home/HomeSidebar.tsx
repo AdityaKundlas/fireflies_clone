@@ -10,6 +10,7 @@ import {
   MessageSquareText,
   Plus,
   Rss,
+  Search,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -26,6 +27,7 @@ interface HomeSidebarProps {
   activeSection: HomeSection;
   onSelectSection: (section: HomeSection) => void;
   onNewChat: () => void;
+  activeChatTitle?: string | null;
 }
 
 const NAV_ITEMS: {
@@ -46,13 +48,14 @@ export function HomeSidebar({
   activeSection,
   onSelectSection,
   onNewChat,
+  activeChatTitle,
 }: HomeSidebarProps) {
   return (
     <aside
       aria-label="Home Assistant Navigation"
-      className="hidden md:flex w-[240px] shrink-0 flex-col justify-between border-r border-ff-border bg-white py-3 select-none"
+      className="hidden sm:flex w-[210px] lg:w-[240px] shrink-0 flex-col justify-between border-r border-ff-border bg-white py-3 select-none"
     >
-      <div className="space-y-4 px-3">
+      <div className="space-y-4 px-2.5 lg:px-3">
         <div className="space-y-0.5">
           <button
             type="button"
@@ -93,15 +96,32 @@ export function HomeSidebar({
         </div>
 
         <div className="border-t border-ff-borderSubtle pt-3 px-2">
-          <p className="text-xs font-medium text-ff-textSecondary">Chats</p>
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-ff-textMuted">
-            <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
-            <span>Meeting AskFred chats live inside each meeting.</span>
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-ff-textSecondary">Chats</p>
+            <Link
+              href="/search"
+              title="Search transcripts"
+              className="rounded p-0.5 text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          {activeChatTitle ? (
+            <button
+              type="button"
+              onClick={() => onSelectSection("chat")}
+              className="mt-2 flex w-full items-center gap-2 rounded-md bg-ff-subtle px-2 py-1.5 text-left text-xs text-ff-textSecondary hover:bg-ff-hover"
+            >
+              <MessageSquareText className="h-3.5 w-3.5 shrink-0 text-ff-accent" />
+              <span className="truncate">{activeChatTitle}</span>
+            </button>
+          ) : (
+            <p className="mt-2 text-xs text-ff-textMuted">No chats yet</p>
+          )}
         </div>
       </div>
 
-      <div className="px-3 pt-2 border-t border-ff-borderSubtle">
+      <div className="border-t border-ff-borderSubtle px-2.5 lg:px-3 pt-2">
         <Link
           href="/integrations"
           className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text transition-colors"

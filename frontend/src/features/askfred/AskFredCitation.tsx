@@ -36,6 +36,11 @@ export function AskFredCitation({
           <span className="truncate text-xs font-medium text-ff-text">
             {citation.speaker_name}
           </span>
+          {citation.meeting_title && (
+            <span className="hidden sm:inline truncate max-w-[160px] text-[11px] text-ff-textMuted">
+              · {citation.meeting_title}
+            </span>
+          )}
         </div>
         <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-ff-textMuted group-hover:text-ff-accent">
           View

@@ -407,3 +407,73 @@ def test_ask_security_size_rate_limits_and_concurrency(db_and_client, monkeypatc
     with provider_concurrency_limiter.slot(1):
         busy = client.post("/api/v1/meetings/1/ask", json={"question": "What happened?"})
         assert busy.status_code == 429
+
+
+def test_workspace_ask_fallback_and_mocked_gemini_citations(
+    db_and_client,
+    monkeypatch,
+):
+    from app.schemas.ask import LLMAskPayload
+    from app.services import ask_service
+    from app.services.llm_client import LLMCompletionResult
+
+    Session, client = db_and_client
+    _seed_and_first_id(Session)
+
+    # 1. Zero-key fallback handles action items and FTS5 workspace search
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("ASKFRED_RATE_LIMIT_PER_CLIENT_PER_MINUTE", "20")
+    monkeypatch.setenv("ASKFRED_RATE_LIMIT_GLOBAL_PER_MINUTE", "40")
+    get_settings.cache_clear()
+    ask_rate_limiter.reset()
+
+    tasks_res = client.post(
+        "/api/v1/ask",
+        json={"question": "What open action items do we have across meetings?"},
+    )
+    assert tasks_res.status_code == 200
+    tasks_body = tasks_res.json()
+    assert tasks_body["meeting_id"] is None
+    assert tasks_body["answer_mode"] == "transcript_fallback"
+    assert tasks_body["grounded"] is True
+    assert "action items" in tasks_body["answer"].lower()
+
+    fts_res = client.post(
+        "/api/v1/ask",
+        json={"question": "How were HMAC signatures discussed?"},
+    )
+    assert fts_res.status_code == 200
+    fts_body = fts_res.json()
+    assert fts_body["grounded"] is True
+    assert len(fts_body["citations"]) >= 1
+    assert fts_body["citations"][0]["meeting_id"] is not None
+    assert fts_body["citations"][0]["meeting_title"]
+
+    # 2. Mocked Gemini resolves workspace segment ID citations cleanly
+    monkeypatch.setenv("LLM_API_KEY", "test-fake-gemini-key")
+    get_settings.cache_clear()
+    valid_seg_id = fts_body["citations"][0]["segment_id"]
+
+    def fake_completion(messages, settings):
+        return LLMCompletionResult(
+            payload=LLMAskPayload(
+                answered=True,
+                answer="Outbound webhooks verify HMAC signatures before parsing payloads.",
+                cited_sequences=[valid_seg_id, 999999],
+            ),
+            model="gemini-3.5-flash-lite",
+        )
+
+    monkeypatch.setattr(ask_service, "call_chat_completion", fake_completion)
+    llm_res = client.post(
+        "/api/v1/ask",
+        json={"question": "Summarize webhook HMAC signature verification"},
+    )
+    assert llm_res.status_code == 200
+    llm_body = llm_res.json()
+    assert llm_body["answer_mode"] == "llm"
+    assert llm_body["provider_label"] == "Gemini AI"
+    assert llm_body["grounded"] is True
+    assert len(llm_body["citations"]) == 1
+    assert llm_body["citations"][0]["segment_id"] == valid_seg_id
+    assert llm_body["citations"][0]["meeting_id"] is not None

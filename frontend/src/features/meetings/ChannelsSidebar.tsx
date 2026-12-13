@@ -37,7 +37,7 @@ export function ChannelsSidebar({
   return (
     <aside
       aria-label="Meetings Channels"
-      className="hidden lg:flex w-[250px] shrink-0 flex-col border-r border-ff-border bg-white select-none"
+      className="hidden sm:flex w-[210px] lg:w-[250px] shrink-0 flex-col border-r border-ff-border bg-white select-none"
     >
       {/* Aligned 56px top band matching app.fireflies.ai */}
       <div className="flex h-14 shrink-0 items-center border-b border-ff-borderSubtle px-3">

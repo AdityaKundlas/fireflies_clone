@@ -216,8 +216,8 @@ export function MeetingsLibrary() {
             onOpenCreate={() => setCreateOpen(true)}
           />
 
-          {/* Compact Channel Switcher below lg */}
-          <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto border-b border-ff-borderSubtle bg-white px-4 py-2">
+          {/* Compact Channel Switcher only on < sm phones */}
+          <div className="flex sm:hidden items-center gap-1.5 overflow-x-auto border-b border-ff-borderSubtle bg-white px-4 py-2">
             {(
               [
                 { id: "my", label: "My Meetings" },

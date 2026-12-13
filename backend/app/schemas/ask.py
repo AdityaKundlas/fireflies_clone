@@ -44,6 +44,8 @@ class AskRequest(BaseModel):
 class AskCitation(BaseModel):
     """Database-resolved transcript reference supporting an AskFred answer."""
 
+    meeting_id: int | None = None
+    meeting_title: str | None = None
     segment_id: int
     sequence_number: int
     speaker_name: str
@@ -54,7 +56,7 @@ class AskCitation(BaseModel):
 class AskResponse(BaseModel):
     """AskFred answer response with provenance and validated citations."""
 
-    meeting_id: int
+    meeting_id: int | None = None
     question: str
     answer: str
     answer_mode: Literal["llm", "transcript_fallback"]

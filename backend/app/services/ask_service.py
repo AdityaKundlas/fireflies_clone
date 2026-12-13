@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import Settings, get_settings
 from app.core.rate_limiter import provider_concurrency_limiter
-from app.models import ActionItem, Chapter, Participant, Summary, TranscriptSegment
+from app.models import ActionItem, Chapter, Meeting, Participant, Summary, TranscriptSegment
 from app.schemas.ask import AskCitation, AskRequest, AskResponse
 from app.services.helpers import get_meeting_or_404
 from app.services.llm_client import LLMClientError, call_chat_completion
@@ -153,8 +153,15 @@ def _score_segments(
     return scored, matched_speakers
 
 
-def _build_citation(seg: TranscriptSegment) -> AskCitation:
+def _build_citation(
+    seg: TranscriptSegment,
+    *,
+    include_meeting: bool = False,
+    meeting_title: str | None = None,
+) -> AskCitation:
     return AskCitation(
+        meeting_id=seg.meeting_id if include_meeting else None,
+        meeting_title=meeting_title if include_meeting else None,
         segment_id=seg.id,
         sequence_number=seg.sequence_number,
         speaker_name=seg.participant.name if seg.participant else "Unknown",
@@ -168,8 +175,10 @@ def _resolve_citations(
     segment_by_seq: dict[int, TranscriptSegment],
     *,
     limit: int = 5,
+    include_meeting: bool = False,
+    title_by_meeting_id: dict[int, str] | None = None,
 ) -> list[AskCitation]:
-    """Validate and resolve LLM sequence citations strictly from this meeting's DB segments."""
+    """Validate and resolve LLM sequence citations strictly from DB segments."""
     citations: list[AskCitation] = []
     seen_seqs: set[int] = set()
     for seq in cited_sequences:
@@ -179,7 +188,10 @@ def _resolve_citations(
         if seg is None:
             continue
         seen_seqs.add(seq)
-        citations.append(_build_citation(seg))
+        m_title = title_by_meeting_id.get(seg.meeting_id) if title_by_meeting_id else None
+        citations.append(
+            _build_citation(seg, include_meeting=include_meeting, meeting_title=m_title)
+        )
         if len(citations) >= limit:
             break
     return citations
@@ -598,6 +610,360 @@ def ask_meeting_question(
 
     return AskResponse(
         meeting_id=meeting_id,
+        question=question,
+        answer=completion.payload.answer,
+        answer_mode="llm",
+        provider_label=provider_label,
+        grounded=True,
+        fallback_reason=None,
+        citations=valid_citations,
+    )
+
+
+def _workspace_fts_segments(
+    db: Session,
+    query: str,
+    *,
+    limit: int = 16,
+) -> list[TranscriptSegment]:
+    keywords = _extract_keywords(query)
+    fts_expr = build_safe_fts_query(" ".join(keywords) if keywords else query)
+    seg_ids: list[int] = []
+    if fts_expr:
+        try:
+            rows = db.execute(
+                text(
+                    """
+                    SELECT ts.id
+                    FROM transcript_segments_fts fts
+                    JOIN transcript_segments ts ON ts.id = fts.rowid
+                    WHERE transcript_segments_fts MATCH :expr
+                    ORDER BY bm25(transcript_segments_fts)
+                    LIMIT :limit
+                    """
+                ),
+                {"expr": fts_expr, "limit": limit},
+            ).all()
+            seg_ids = [int(row[0]) for row in rows]
+        except Exception:
+            seg_ids = []
+
+    if not seg_ids:
+        return []
+
+    rows = list(
+        db.scalars(
+            select(TranscriptSegment)
+            .where(TranscriptSegment.id.in_(seg_ids))
+            .options(selectinload(TranscriptSegment.participant))
+        ).all()
+    )
+    order_idx = {sid: i for i, sid in enumerate(seg_ids)}
+    rows.sort(key=lambda s: order_idx.get(s.id, 999))
+    return rows
+
+
+def _build_workspace_fallback(
+    db: Session,
+    question: str,
+    meetings: list[Meeting],
+    title_by_id: dict[int, str],
+    all_segments: list[TranscriptSegment],
+    action_items: list[ActionItem],
+    summaries_by_id: dict[int, Summary],
+    *,
+    fallback_reason: str,
+) -> AskResponse:
+    q_lower = question.lower()
+    if not meetings:
+        return AskResponse(
+            meeting_id=None,
+            question=question,
+            answer="Your workspace has no recorded or imported meetings yet.",
+            answer_mode="transcript_fallback",
+            provider_label="Transcript Search Fallback",
+            grounded=False,
+            fallback_reason=fallback_reason,
+            citations=[],
+        )
+
+    seg_by_id = {s.id: s for s in all_segments}
+
+    # Action item / tasks queries
+    if any(tok in q_lower for tok in ("action item", "task", "todo", "to-do", "open item")):
+        pending = [a for a in action_items if a.status == "pending"]
+        chosen = pending[:6] if pending else action_items[:6]
+        if chosen:
+            lines = []
+            cits: list[AskCitation] = []
+            seen: set[int] = set()
+            for item in chosen:
+                owner = item.assignee.name if item.assignee else "Unassigned"
+                due = f" · due {item.due_date.isoformat()}" if item.due_date else ""
+                m_title = title_by_id.get(item.meeting_id, "Meeting")
+                lines.append(f"- [{item.status}] {item.description} ({owner} · {m_title}{due})")
+                if item.source_segment_id and item.source_segment_id in seg_by_id and item.source_segment_id not in seen:
+                    seen.add(item.source_segment_id)
+                    seg = seg_by_id[item.source_segment_id]
+                    cits.append(_build_citation(seg, include_meeting=True, meeting_title=title_by_id.get(seg.meeting_id)))
+            return AskResponse(
+                meeting_id=None,
+                question=question,
+                answer="Open action items across your meetings:\n" + "\n".join(lines),
+                answer_mode="transcript_fallback",
+                provider_label="Meeting Data Fallback",
+                grounded=True,
+                fallback_reason=fallback_reason,
+                citations=cits[:4],
+            )
+
+    # Brief / recap / summary queries
+    if any(tok in q_lower for tok in ("brief", "summarize", "summary", "takeaway", "recap", "recent meeting")):
+        lines = []
+        for m in meetings[:4]:
+            summ = summaries_by_id.get(m.id)
+            overview = summ.overview if summ and summ.overview else "No overview recorded."
+            lines.append(f"- {m.title}: {overview}")
+        return AskResponse(
+            meeting_id=None,
+            question=question,
+            answer="Summary across your recent meetings:\n" + "\n".join(lines),
+            answer_mode="transcript_fallback",
+            provider_label="Meeting Data Fallback",
+            grounded=True,
+            fallback_reason=fallback_reason,
+            citations=[],
+        )
+
+    # Keyword / FTS5 / token-prefix match across workspace transcripts
+    hits = _workspace_fts_segments(db, question, limit=6)
+    if not hits:
+        keywords = _extract_keywords(question)
+        if keywords:
+            scored_ws: list[tuple[float, TranscriptSegment]] = []
+            for seg in all_segments:
+                seg_tokens = set(_tokenize(seg.text))
+                score = 0.0
+                for kw in keywords:
+                    if kw in seg_tokens:
+                        score += 3.0
+                    elif any(
+                        tok.startswith(kw) or kw.startswith(tok)
+                        for tok in seg_tokens
+                        if len(tok) >= 4
+                    ):
+                        score += 1.5
+                if score >= 3.0:
+                    scored_ws.append((score, seg))
+            scored_ws.sort(key=lambda pair: (-pair[0], pair[1].id))
+            hits = [seg for _, seg in scored_ws[:3]]
+    if hits:
+        excerpt_lines = [
+            f"- {title_by_id.get(s.meeting_id, 'Meeting')} ({s.participant.name if s.participant else 'Speaker'}, {format_ms_timestamp(s.start_ms)}): \"{s.text}\""
+            for s in hits[:3]
+        ]
+        return AskResponse(
+            meeting_id=None,
+            question=question,
+            answer="Relevant transcript moments across your workspace:\n" + "\n".join(excerpt_lines),
+            answer_mode="transcript_fallback",
+            provider_label="Transcript Search Fallback",
+            grounded=True,
+            fallback_reason=fallback_reason,
+            citations=[
+                _build_citation(s, include_meeting=True, meeting_title=title_by_id.get(s.meeting_id))
+                for s in hits[:3]
+            ],
+        )
+
+    return AskResponse(
+        meeting_id=None,
+        question=question,
+        answer="I couldn't find enough evidence across your workspace meetings to answer that.",
+        answer_mode="transcript_fallback",
+        provider_label="Transcript Search Fallback",
+        grounded=False,
+        fallback_reason=fallback_reason,
+        citations=[],
+    )
+
+
+def ask_workspace_question(
+    db: Session,
+    payload: AskRequest,
+    *,
+    settings: Settings | None = None,
+) -> AskResponse:
+    """Answer a question grounded across recent workspace meetings using the same AskFred model."""
+    cfg = settings or get_settings()
+    question = payload.question.strip()
+
+    meetings = list(
+        db.scalars(
+            select(Meeting)
+            .order_by(Meeting.meeting_date.desc(), Meeting.id.desc())
+            .limit(8)
+        ).all()
+    )
+    meeting_ids = [m.id for m in meetings]
+    title_by_id = {m.id: m.title for m in meetings}
+
+    if not meeting_ids:
+        return AskResponse(
+            meeting_id=None,
+            question=question,
+            answer="Your workspace has no recorded or imported meetings yet.",
+            answer_mode="transcript_fallback",
+            provider_label="Transcript Search Fallback",
+            grounded=False,
+            fallback_reason="No meetings exist in the workspace.",
+            citations=[],
+        )
+
+    summaries = list(db.scalars(select(Summary).where(Summary.meeting_id.in_(meeting_ids))).all())
+    summaries_by_id = {s.meeting_id: s for s in summaries}
+    action_items = list(
+        db.scalars(
+            select(ActionItem)
+            .where(ActionItem.meeting_id.in_(meeting_ids))
+            .options(selectinload(ActionItem.assignee))
+            .order_by(ActionItem.status.asc(), ActionItem.id.asc())
+        ).all()
+    )
+    fts_hits = _workspace_fts_segments(db, question, limit=16)
+    recent_segments = list(
+        db.scalars(
+            select(TranscriptSegment)
+            .where(TranscriptSegment.meeting_id.in_(meeting_ids[:4]))
+            .options(selectinload(TranscriptSegment.participant))
+            .order_by(TranscriptSegment.meeting_id.desc(), TranscriptSegment.sequence_number.asc())
+            .limit(36)
+        ).all()
+    )
+
+    combined_segments: dict[int, TranscriptSegment] = {}
+    for seg in fts_hits + recent_segments:
+        combined_segments[seg.id] = seg
+
+    missing_task_seg_ids = [
+        item.source_segment_id
+        for item in action_items
+        if item.source_segment_id and item.source_segment_id not in combined_segments
+    ]
+    if missing_task_seg_ids:
+        extra_segs = list(
+            db.scalars(
+                select(TranscriptSegment)
+                .where(TranscriptSegment.id.in_(missing_task_seg_ids))
+                .options(selectinload(TranscriptSegment.participant))
+            ).all()
+        )
+        for seg in extra_segs:
+            combined_segments[seg.id] = seg
+
+    all_segments = list(combined_segments.values())
+
+    if not cfg.has_llm_api_key:
+        return _build_workspace_fallback(
+            db,
+            question,
+            meetings,
+            title_by_id,
+            all_segments,
+            action_items,
+            summaries_by_id,
+            fallback_reason="No AI API key is configured on the backend.",
+        )
+
+    # Build compact bounded context across recent meetings & top FTS5 matches
+    parts: list[str] = ["Workspace Meetings Overview & Action Items:"]
+    for m in meetings:
+        lines = [f"\n## Meeting #{m.id}: {m.title} ({m.meeting_date.date().isoformat()})"]
+        summ = summaries_by_id.get(m.id)
+        if summ and summ.overview:
+            lines.append(f"Overview: {summ.overview}")
+        m_tasks = [a for a in action_items if a.meeting_id == m.id][:5]
+        for t in m_tasks:
+            owner = t.assignee.name if t.assignee else "Unassigned"
+            src_tag = (
+                f" [seq={t.source_segment_id}]"
+                if t.source_segment_id and t.source_segment_id in combined_segments
+                else ""
+            )
+            lines.append(f"- Task [{t.status}]: {t.description} (Owner: {owner}){src_tag}")
+        parts.append("\n".join(lines))
+
+    parts.append("\nRelevant Transcript Turns (cite by integer seq ID):")
+    used = sum(len(p) for p in parts)
+    for seg in all_segments:
+        speaker = seg.participant.name if seg.participant else "Unknown"
+        m_title = title_by_id.get(seg.meeting_id, "Meeting")
+        block = f"[seq={seg.id} | {m_title} | {format_ms_timestamp(seg.start_ms)} | {speaker}]\n{seg.text}"
+        if used + len(block) + 4 > cfg.ASKFRED_MAX_CONTEXT_CHARS:
+            break
+        parts.append(block)
+        used += len(block) + 2
+
+    context_text = "\n\n".join(parts)
+    messages: list[dict[str, str]] = [{"role": "system", "content": ASKFRED_SYSTEM_PROMPT}]
+    for turn in payload.history[-6:]:
+        tag = "user" if turn.role == "user" else "assistant"
+        messages.append({"role": tag, "content": turn.content})
+
+    user_prompt = (
+        f"<meeting_data>\n{context_text}\n</meeting_data>\n\n"
+        f"<user_question>\n{question}\n</user_question>"
+    )
+    messages.append({"role": "user", "content": user_prompt})
+
+    try:
+        with provider_concurrency_limiter.slot(cfg.ASKFRED_MAX_CONCURRENT_REQUESTS):
+            completion = call_chat_completion(messages, cfg)
+    except LLMClientError as exc:
+        return _build_workspace_fallback(
+            db,
+            question,
+            meetings,
+            title_by_id,
+            all_segments,
+            action_items,
+            summaries_by_id,
+            fallback_reason=exc.user_message,
+        )
+
+    provider_label = "Gemini AI" if "gemini" in completion.model.lower() else f"AI ({completion.model})"
+    if not completion.payload.answered:
+        return AskResponse(
+            meeting_id=None,
+            question=question,
+            answer=completion.payload.answer,
+            answer_mode="llm",
+            provider_label=provider_label,
+            grounded=False,
+            fallback_reason=None,
+            citations=[],
+        )
+
+    valid_citations = _resolve_citations(
+        completion.payload.cited_sequences,
+        combined_segments,
+        include_meeting=True,
+        title_by_meeting_id=title_by_id,
+    )
+    if not valid_citations:
+        return _build_workspace_fallback(
+            db,
+            question,
+            meetings,
+            title_by_id,
+            all_segments,
+            action_items,
+            summaries_by_id,
+            fallback_reason="AI response did not include verifiable transcript citations; answered using fallback.",
+        )
+
+    return AskResponse(
+        meeting_id=None,
         question=question,
         answer=completion.payload.answer,
         answer_mode="llm",

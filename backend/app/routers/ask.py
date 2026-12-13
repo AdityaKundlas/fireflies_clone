@@ -13,6 +13,7 @@ from app.schemas.ask import AskRequest, AskResponse
 from app.services import ask_service
 
 router = APIRouter(prefix="/meetings/{meeting_id}/ask", tags=["askfred"])
+workspace_router = APIRouter(prefix="/ask", tags=["askfred"])
 
 
 def _extract_client_ip(request: Request, trust_proxy: bool) -> str:
@@ -48,3 +49,27 @@ async def ask_meeting(
     )
 
     return ask_service.ask_meeting_question(db, meeting_id, payload, settings=settings)
+
+
+@workspace_router.post("", response_model=AskResponse)
+async def ask_workspace(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> AskResponse:
+    """Answer a question grounded across recent workspace meetings."""
+    settings = get_settings()
+    raw_body = await read_bounded_body(request, settings.ASKFRED_MAX_REQUEST_BYTES)
+
+    try:
+        payload = AskRequest.model_validate_json(raw_body)
+    except PydanticValidationError as exc:
+        raise RequestValidationError(exc.errors()) from exc
+
+    client_ip = _extract_client_ip(request, settings.TRUST_PROXY_HEADERS)
+    ask_rate_limiter.check_and_record(
+        client_ip,
+        per_client_limit=settings.ASKFRED_RATE_LIMIT_PER_CLIENT_PER_MINUTE,
+        global_limit=settings.ASKFRED_RATE_LIMIT_GLOBAL_PER_MINUTE,
+    )
+
+    return ask_service.ask_workspace_question(db, payload, settings=settings)

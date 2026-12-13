@@ -260,4 +260,11 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
+
+  askWorkspace(payload: AskRequest): Promise<AskResponse> {
+    return apiFetch<AskResponse>("/ask", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

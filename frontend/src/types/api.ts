@@ -182,6 +182,8 @@ export interface AskRequest {
 }
 
 export interface AskCitation {
+  meeting_id?: number | null;
+  meeting_title?: string | null;
   segment_id: number;
   sequence_number: number;
   speaker_name: string;
@@ -190,7 +192,7 @@ export interface AskCitation {
 }
 
 export interface AskResponse {
-  meeting_id: number;
+  meeting_id: number | null;
   question: string;
   answer: string;
   answer_mode: AnswerMode;

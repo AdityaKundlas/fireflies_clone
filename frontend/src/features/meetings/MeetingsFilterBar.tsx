@@ -43,6 +43,7 @@ export function MeetingsFilterBar({
   onClearAll,
 }: MeetingsFilterBarProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [searchExpanded, setSearchExpanded] = useState(false);
   const [activePane, setActivePane] = useState<FilterPane>("participant");
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
@@ -105,21 +106,23 @@ export function MeetingsFilterBar({
             </button>
           </div>
 
-          <div className="hidden sm:block h-4 w-px bg-ff-borderSubtle" />
+          <div className="hidden xl:block h-4 w-px bg-ff-borderSubtle" />
 
-          {/* Two-Pane Filters Popover Trigger (matches ~487px live popover) */}
+          {/* Two-Pane Filters Popover Trigger (icon-only below xl to stay single-row at half-screen) */}
           <div className="relative" ref={popoverRef}>
             <button
               type="button"
+              aria-label="Filters"
+              title="Filters"
               onClick={() => setPopoverOpen((prev) => !prev)}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+              className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2 xl:px-2.5 text-xs font-normal transition-colors ${
                 popoverOpen || activeFilterCount > 0
                   ? "border-ff-accentBorder bg-ff-accentSoft text-ff-accent"
                   : "border-ff-border bg-white text-ff-textSecondary hover:bg-ff-hover"
               }`}
             >
               <Filter className="h-3.5 w-3.5" />
-              <span>Filters</span>
+              <span className="hidden xl:inline">Filters</span>
               {activeFilterCount > 0 && (
                 <span className="rounded-full bg-ff-accent px-1.5 py-0.2 text-[11px] font-semibold text-white">
                   {activeFilterCount}
@@ -326,21 +329,44 @@ export function MeetingsFilterBar({
           </div>
         </div>
 
-        {/* Compact Title Search Input */}
-        <div className="relative w-full sm:w-52 lg:w-44 xl:w-56">
+        {/* Compact Title Search: icon toggle below xl, inline box at xl+ matching live Fireflies */}
+        {!searchExpanded && !searchInput && (
+          <button
+            type="button"
+            onClick={() => setSearchExpanded(true)}
+            aria-label="Search meetings"
+            title="Search meetings by title"
+            className="flex xl:hidden h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ff-border bg-white text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+          >
+            <Search className="h-3.5 w-3.5" />
+          </button>
+        )}
+
+        <div
+          className={`relative ${
+            searchExpanded || searchInput ? "w-full sm:w-44 xl:w-56" : "hidden xl:block xl:w-56"
+          }`}
+        >
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ff-textMuted" />
           <input
             type="text"
+            autoFocus={searchExpanded && !searchInput}
             value={searchInput}
             onChange={(e) => onSearchInputChange(e.target.value)}
+            onBlur={() => {
+              if (!searchInput) setSearchExpanded(false);
+            }}
             placeholder="Search meetings..."
             aria-label="Search meetings"
             className="h-8 w-full rounded-md border border-ff-border bg-white pl-8 pr-7 text-[13px] text-ff-text placeholder:text-ff-textMuted focus:border-ff-accent focus:outline-none"
           />
-          {searchInput && (
+          {(searchInput || searchExpanded) && (
             <button
               type="button"
-              onClick={() => onSearchInputChange("")}
+              onClick={() => {
+                onSearchInputChange("");
+                setSearchExpanded(false);
+              }}
               aria-label="Clear search"
               className="absolute right-2 top-1/2 -translate-y-1/2 text-ff-textMuted hover:text-ff-text"
             >
