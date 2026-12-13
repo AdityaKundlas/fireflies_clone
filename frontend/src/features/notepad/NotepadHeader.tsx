@@ -157,6 +157,7 @@ export function NotepadHeader({
             <button
               type="button"
               onClick={onOpenMobileTools}
+              aria-label="Chapters, bookmarks, speakers, and info"
               title="Chapters, bookmarks, speakers, and info"
               className="md:hidden inline-flex h-7 items-center gap-1 rounded-md border border-ff-border bg-white px-2 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover"
             >

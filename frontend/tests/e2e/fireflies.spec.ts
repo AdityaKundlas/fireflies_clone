@@ -7,7 +7,9 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     // 1. Open seeded meetings library
     await page.goto("/meetings");
     await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
-    await expect(page.getByText("Engineering Sprint Planning — Q4 Release")).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Engineering Sprint Planning — Q4 Release")
+    ).toBeVisible();
 
     // 2. Search and filter meetings
     const searchInput = page.getByLabel("Search meetings");
@@ -23,7 +25,7 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
     await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
 
     // 3. Open flagship meeting
-    await page.getByRole("link", { name: "Engineering Sprint Planning — Q4 Release" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Engineering Sprint Planning — Q4 Release" }).click();
     await expect(page).toHaveURL(/\/meetings\/\d+/);
     await expect(page.getByRole("heading", { name: "Engineering Sprint Planning — Q4 Release" })).toBeVisible();
     await expect(page.getByText("00:00 / 01:30")).toBeVisible();
@@ -123,8 +125,8 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
       await page.locator('form input[type="text"]').first().fill("TZ Regression Sync Edited");
       await page.getByRole("button", { name: "Save Changes" }).click();
 
-      await expect(page.getByText("TZ Regression Sync Edited")).toBeVisible();
-      const rowTime = page.locator("div", { hasText: "TZ Regression Sync Edited" }).first();
+      await expect(page.getByRole("main").getByText("TZ Regression Sync Edited")).toBeVisible();
+      const rowTime = page.getByRole("main").locator("div", { hasText: "TZ Regression Sync Edited" }).first();
       await expect(rowTime).toContainText(/3:00\s*PM/i);
 
       // Clean up temporary meeting
@@ -362,10 +364,10 @@ test.describe("Fireflies Post-Meeting Workspace E2E", () => {
 
       await expect(tzPage).toHaveURL(/date_from=2026-12-12/);
       await expect(tzPage).toHaveURL(/date_to=2026-12-12/);
-      await expect(tzPage.getByText(tc.title)).toBeVisible();
+      await expect(tzPage.getByRole("main").getByText(tc.title)).toBeVisible();
 
       await tzPage.reload();
-      await expect(tzPage.getByText(tc.title)).toBeVisible();
+      await expect(tzPage.getByRole("main").getByText(tc.title)).toBeVisible();
 
       // Clean up created meeting
       await tzPage.getByLabel(`Meeting options for ${tc.title}`).click();
