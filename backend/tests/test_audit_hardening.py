@@ -348,3 +348,25 @@ def test_shared_timestamp_formatting_for_short_and_long_meetings(db_and_client):
     assert "01:05:00" in md
     assert "01:05:05" in txt
     assert "01:05:00" in txt
+
+
+def test_seed_if_empty_skips_when_meetings_exist(db_and_client, monkeypatch):
+    import sys
+    from seeds import seed as seed_module
+
+    Session, client = db_and_client
+    monkeypatch.setattr(seed_module, "SessionLocal", Session)
+
+    # 1. Empty DB gets seeded
+    monkeypatch.setattr(sys, "argv", ["seed.py", "--if-empty"])
+    seed_module.main()
+    initial = client.get("/api/v1/meetings?limit=20").json()
+    assert initial["total"] == 8
+
+    # 2. Delete one seeded meeting, then re-run --if-empty (must NOT recreate deleted record)
+    target_id = initial["items"][-1]["id"]
+    assert client.delete(f"/api/v1/meetings/{target_id}").status_code == 204
+    monkeypatch.setattr(sys, "argv", ["seed.py", "--if-empty"])
+    seed_module.main()
+    after = client.get("/api/v1/meetings?limit=20").json()
+    assert after["total"] == 7

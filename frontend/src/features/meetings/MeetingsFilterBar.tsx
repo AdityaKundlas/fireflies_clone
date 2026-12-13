@@ -131,8 +131,8 @@ export function MeetingsFilterBar({
             </button>
 
             {popoverOpen && (
-              <div className="fixed sm:absolute left-16 sm:left-0 top-36 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[468px] max-w-[calc(100vw-4.5rem)] flex-col sm:flex-row overflow-hidden rounded-xl border border-ff-border bg-white shadow-ff-popover">
-                <div className="flex w-full sm:w-40 shrink-0 flex-col justify-between border-b sm:border-b-0 sm:border-r border-ff-border bg-ff-subtle p-2">
+              <div className="fixed sm:absolute left-16 sm:left-0 top-48 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[392px] sm:max-w-[calc(100vw-6rem)] flex-col sm:flex-row overflow-hidden rounded-xl border border-ff-border bg-white shadow-ff-popover">
+                <div className="flex w-full sm:w-36 shrink-0 flex-col justify-between border-b sm:border-b-0 sm:border-r border-ff-border bg-ff-subtle p-2">
                   <div className="grid grid-cols-2 sm:grid-cols-1 gap-1 sm:space-y-0.5">
                     {(
                       [
@@ -334,7 +334,7 @@ export function MeetingsFilterBar({
           <button
             type="button"
             onClick={() => setSearchExpanded(true)}
-            aria-label="Search meetings"
+            aria-label="Open meeting search"
             title="Search meetings by title"
             className="flex xl:hidden h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ff-border bg-white text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
           >

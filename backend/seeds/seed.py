@@ -9,7 +9,7 @@
 import argparse
 from datetime import timedelta
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import SessionLocal
@@ -264,9 +264,19 @@ def main() -> None:
         action="store_true",
         help="With --refresh-seeded, overwrite user-edited seeded meetings too (never user-created ones).",
     )
+    parser.add_argument(
+        "--if-empty",
+        action="store_true",
+        help="Seed only when the meetings table has zero rows (safe for production startup).",
+    )
     args = parser.parse_args()
 
     with SessionLocal() as db:
+        if args.if_empty:
+            existing_count = db.scalar(select(func.count(Meeting.id))) or 0
+            if existing_count > 0:
+                print(f"Seed skipped: database already contains {existing_count} meeting(s).")
+                return
         if args.refresh_seeded:
             result = refresh_seeded_meetings(db, force=args.force)
             print(

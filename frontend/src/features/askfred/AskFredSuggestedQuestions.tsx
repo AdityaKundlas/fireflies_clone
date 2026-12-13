@@ -14,7 +14,7 @@ export function AskFredSuggestedQuestions({
   onSelect,
 }: AskFredSuggestedQuestionsProps) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-5 py-6 text-center">
+    <div className="my-auto flex w-full flex-col items-center px-4 py-4 text-center">
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-ff-accentSoft text-ff-accent">
         <Sparkles className="h-5 w-5" />
       </div>

@@ -42,7 +42,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        origins = [self.FRONTEND_URL.rstrip("/")]
+        origins = [
+            origin.strip().rstrip("/")
+            for origin in self.FRONTEND_URL.split(",")
+            if origin.strip()
+        ]
         if self.ENVIRONMENT == "development":
             for local_origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
                 if local_origin not in origins:
