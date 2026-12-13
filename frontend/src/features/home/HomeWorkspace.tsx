@@ -37,7 +37,7 @@ const SECTION_META: Record<
     label: "Daily Brief",
     title: "No daily brief yet",
     subtitle:
-      "Automated cross-app morning digests require Slack and Gmail connectors, which are out of scope in this local workspace.",
+      "Automated cross-app morning digests require Slack and Gmail connectors, which are not connected in this workspace.",
     icon: Rss,
   },
   "meeting-prep": {

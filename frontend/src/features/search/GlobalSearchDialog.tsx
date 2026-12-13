@@ -41,7 +41,7 @@ export function GlobalSearchDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
         <Dialog.Content
           aria-label="Global transcript search"
-          className="fixed left-1/2 top-[16vh] z-50 w-[calc(100%-2rem)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-lg border border-ff-border bg-white shadow-2xl focus:outline-none"
+          className="fixed left-1/2 top-[18vh] z-50 w-[calc(100%-2rem)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-xl border border-ff-border bg-white shadow-ff-popover focus:outline-none"
         >
           <Dialog.Title className="sr-only">
             Global Transcript Search

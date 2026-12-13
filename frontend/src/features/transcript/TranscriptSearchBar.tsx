@@ -33,7 +33,7 @@ export function TranscriptSearchBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-ff-borderSubtle bg-white px-4 py-2.5">
-      <div className="relative flex min-w-[180px] flex-1 items-center">
+      <div className="relative flex min-w-[130px] flex-1 items-center">
         <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-ff-textMuted" />
         <input
           ref={inputRef}
