@@ -5,7 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { getLocalDateDaysAgo } from "@/lib/format";
 import type { MeetingSortOption, SourceType } from "@/types/api";
 
+export type ScopeTab = "hosted" | "shared";
+
 interface MeetingsFilterBarProps {
+  scopeTab: ScopeTab;
+  onScopeTabChange: (tab: ScopeTab) => void;
   searchInput: string;
   onSearchInputChange: (val: string) => void;
   participant: string;
@@ -23,6 +27,8 @@ interface MeetingsFilterBarProps {
 type FilterPane = "participant" | "date" | "source" | "sort";
 
 export function MeetingsFilterBar({
+  scopeTab,
+  onScopeTabChange,
   searchInput,
   onSearchInputChange,
   participant,
@@ -46,10 +52,19 @@ export function MeetingsFilterBar({
         setPopoverOpen(false);
       }
     }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setPopoverOpen(false);
+      }
+    }
     if (popoverOpen) {
       document.addEventListener("mousedown", handleOutside);
+      document.addEventListener("keydown", handleEscape);
     }
-    return () => document.removeEventListener("mousedown", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [popoverOpen]);
 
   const activeFilterCount =
@@ -59,35 +74,38 @@ export function MeetingsFilterBar({
     (sort !== "newest" ? 1 : 0);
 
   return (
-    <div className="border-b border-ff-border bg-white px-3 sm:px-5 py-3">
+    <div className="border-b border-ff-borderSubtle bg-white px-4 sm:px-5 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          {/* Quick Source Pills */}
-          <div className="inline-flex rounded-md border border-ff-border bg-ff-subtle p-0.5">
-            {(
-              [
-                { value: "", label: "All" },
-                { value: "seeded", label: "Recorded" },
-                { value: "imported", label: "Uploads" },
-                { value: "manual", label: "Manual" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.label}
-                type="button"
-                onClick={() => onSourceTypeChange(tab.value)}
-                className={`rounded px-2 sm:px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                  sourceType === tab.value
-                    ? "bg-white text-ff-accent shadow-sm"
-                    : "text-ff-textSecondary hover:text-ff-text"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* Hosted by me | Shared with me segmented control matching live app */}
+          <div className="inline-flex rounded-lg border border-ff-border bg-ff-subtle p-0.5">
+            <button
+              type="button"
+              onClick={() => onScopeTabChange("hosted")}
+              className={`rounded-md px-2 xl:px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                scopeTab === "hosted"
+                  ? "bg-white text-ff-text shadow-ff-card"
+                  : "text-ff-textMuted hover:text-ff-text"
+              }`}
+            >
+              <span className="hidden xl:inline">Hosted by me</span>
+              <span className="xl:hidden">Hosted</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onScopeTabChange("shared")}
+              className={`rounded-md px-2 xl:px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                scopeTab === "shared"
+                  ? "bg-white text-ff-text shadow-ff-card"
+                  : "text-ff-textMuted hover:text-ff-text"
+              }`}
+            >
+              <span className="hidden xl:inline">Shared with me</span>
+              <span className="xl:hidden">Shared</span>
+            </button>
           </div>
 
-          {/* Two-Pane Filters Popover Trigger */}
+          {/* Two-Pane Filters Popover Trigger (matches ~487px live popover) */}
           <div className="relative" ref={popoverRef}>
             <button
               type="button"
@@ -108,8 +126,8 @@ export function MeetingsFilterBar({
             </button>
 
             {popoverOpen && (
-              <div className="fixed sm:absolute left-16 sm:left-0 top-36 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[430px] max-w-[calc(100vw-4.5rem)] flex-col sm:flex-row overflow-hidden rounded-lg border border-ff-border bg-white shadow-xl">
-                <div className="w-full sm:w-36 shrink-0 border-b sm:border-b-0 sm:border-r border-ff-border bg-ff-subtle p-2 flex flex-col justify-between">
+              <div className="fixed sm:absolute left-16 sm:left-0 top-36 sm:top-10 z-40 flex w-[calc(100vw-5rem)] sm:w-[468px] max-w-[calc(100vw-4.5rem)] flex-col sm:flex-row overflow-hidden rounded-xl border border-ff-border bg-white shadow-ff-popover">
+                <div className="flex w-full sm:w-40 shrink-0 flex-col justify-between border-b sm:border-b-0 sm:border-r border-ff-border bg-ff-subtle p-2">
                   <div className="grid grid-cols-2 sm:grid-cols-1 gap-1 sm:space-y-0.5">
                     {(
                       [
@@ -149,7 +167,7 @@ export function MeetingsFilterBar({
                   </button>
                 </div>
 
-                <div className="flex-1 p-3.5">
+                <div className="flex-1 p-4">
                   {activePane === "participant" && (
                     <div className="space-y-2.5">
                       <label className="block text-xs font-semibold text-ff-text">
@@ -163,22 +181,24 @@ export function MeetingsFilterBar({
                         className="h-8 w-full rounded-md border border-ff-border px-2.5 text-xs focus:border-ff-accent focus:outline-none"
                       />
                       <div className="flex flex-wrap gap-1.5 pt-1">
-                        {["Aditya", "Rahul", "Priya", "Sneha", "Karan", "Meera"].map((name) => (
-                          <button
-                            key={name}
-                            type="button"
-                            onClick={() =>
-                              onParticipantChange(participant === name ? "" : name)
-                            }
-                            className={`rounded-full border px-2 py-0.5 text-[11px] ${
-                              participant.toLowerCase() === name.toLowerCase()
-                                ? "border-ff-accent bg-ff-accentSoft text-ff-accent"
-                                : "border-ff-border text-ff-textSecondary hover:bg-ff-hover"
-                            }`}
-                          >
-                            {name}
-                          </button>
-                        ))}
+                        {["Aditya", "Rahul", "Priya", "Sneha", "Karan", "Meera"].map(
+                          (name) => (
+                            <button
+                              key={name}
+                              type="button"
+                              onClick={() =>
+                                onParticipantChange(participant === name ? "" : name)
+                              }
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] ${
+                                participant.toLowerCase() === name.toLowerCase()
+                                  ? "border-ff-accent bg-ff-accentSoft text-ff-accent"
+                                  : "border-ff-border text-ff-textSecondary hover:bg-ff-hover"
+                              }`}
+                            >
+                              {name}
+                            </button>
+                          )
+                        )}
                       </div>
                     </div>
                   )}
@@ -190,53 +210,53 @@ export function MeetingsFilterBar({
                         <button
                           type="button"
                           onClick={() => onDateRangeChange("", "")}
-                          className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
+                          className="rounded-md border border-ff-border px-2 py-1.5 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Any Time
                         </button>
                         <button
                           type="button"
                           onClick={() => onDateRangeChange(getLocalDateDaysAgo(7), "")}
-                          className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
+                          className="rounded-md border border-ff-border px-2 py-1.5 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Last 7 Days
                         </button>
                         <button
                           type="button"
                           onClick={() => onDateRangeChange(getLocalDateDaysAgo(14), "")}
-                          className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
+                          className="rounded-md border border-ff-border px-2 py-1.5 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Last 14 Days
                         </button>
                         <button
                           type="button"
                           onClick={() => onDateRangeChange(getLocalDateDaysAgo(30), "")}
-                          className="rounded border border-ff-border px-2 py-1 text-xs text-ff-textSecondary hover:bg-ff-hover"
+                          className="rounded-md border border-ff-border px-2 py-1.5 text-xs text-ff-textSecondary hover:bg-ff-hover"
                         >
                           Last 30 Days
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-1">
                         <div>
-                          <label className="block text-[11px] text-ff-textMuted mb-1">
+                          <label className="mb-1 block text-[11px] text-ff-textMuted">
                             From
                           </label>
                           <input
                             type="date"
                             value={dateFrom}
                             onChange={(e) => onDateRangeChange(e.target.value, undefined)}
-                            className="h-8 w-full rounded border border-ff-border px-2 text-xs focus:border-ff-accent focus:outline-none"
+                            className="h-8 w-full rounded-md border border-ff-border px-2 text-xs focus:border-ff-accent focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-ff-textMuted mb-1">
+                          <label className="mb-1 block text-[11px] text-ff-textMuted">
                             To
                           </label>
                           <input
                             type="date"
                             value={dateTo}
                             onChange={(e) => onDateRangeChange(undefined, e.target.value)}
-                            className="h-8 w-full rounded border border-ff-border px-2 text-xs focus:border-ff-accent focus:outline-none"
+                            className="h-8 w-full rounded-md border border-ff-border px-2 text-xs focus:border-ff-accent focus:outline-none"
                           />
                         </div>
                       </div>
@@ -245,7 +265,7 @@ export function MeetingsFilterBar({
 
                   {activePane === "source" && (
                     <div className="space-y-1.5">
-                      <p className="text-xs font-semibold text-ff-text mb-2">
+                      <p className="mb-2 text-xs font-semibold text-ff-text">
                         Captured From
                       </p>
                       {(
@@ -260,7 +280,7 @@ export function MeetingsFilterBar({
                           key={opt.label}
                           type="button"
                           onClick={() => onSourceTypeChange(opt.val)}
-                          className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-xs ${
+                          className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${
                             sourceType === opt.val
                               ? "bg-ff-accentSoft font-medium text-ff-accent"
                               : "text-ff-textSecondary hover:bg-ff-hover"
@@ -274,7 +294,7 @@ export function MeetingsFilterBar({
 
                   {activePane === "sort" && (
                     <div className="space-y-1.5">
-                      <p className="text-xs font-semibold text-ff-text mb-2">Sort By</p>
+                      <p className="mb-2 text-xs font-semibold text-ff-text">Sort By</p>
                       {(
                         [
                           { val: "newest", label: "Newest first" },
@@ -287,7 +307,7 @@ export function MeetingsFilterBar({
                           key={opt.val}
                           type="button"
                           onClick={() => onSortChange(opt.val)}
-                          className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-xs ${
+                          className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${
                             sort === opt.val
                               ? "bg-ff-accentSoft font-medium text-ff-accent"
                               : "text-ff-textSecondary hover:bg-ff-hover"
@@ -304,16 +324,16 @@ export function MeetingsFilterBar({
           </div>
         </div>
 
-        {/* Inline Meeting Title Search */}
-        <div className="relative w-full sm:w-64">
+        {/* Compact Title Search Input */}
+        <div className="relative w-full sm:w-52 lg:w-44 xl:w-56">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ff-textMuted" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => onSearchInputChange(e.target.value)}
-            placeholder="Search meetings by title..."
+            placeholder="Search meetings..."
             aria-label="Search meetings"
-            className="h-8 w-full rounded-md border border-ff-border bg-ff-subtle pl-8 pr-7 text-[13px] text-ff-text placeholder:text-ff-textMuted focus:border-ff-accent focus:bg-white focus:outline-none"
+            className="h-8 w-full rounded-md border border-ff-border bg-white pl-8 pr-7 text-[13px] text-ff-text placeholder:text-ff-textMuted focus:border-ff-accent focus:outline-none"
           />
           {searchInput && (
             <button
