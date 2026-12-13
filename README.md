@@ -2,7 +2,8 @@
 
 A fullstack clone of the **Fireflies.ai** post-meeting workspace built for the **Arcfront Software Development Engineer Fullstack Assignment**. The application recreates Fireflies' post-meeting notebook experience—combining a searchable meetings library, two-panel Meeting Notepad, millisecond-accurate bidirectional transcript playback synchronization, timestamp-linked action items and chapters, SQLite FTS5 global search, and a Gemini-powered AskFred assistant with database-resolved citations and deterministic fallback.
 
-> **Live Application:** Public Vercel + Railway URLs will be added here once hosted deployment and smoke verification complete.
+> **Live Application:** [https://fireflies-clone-six-phi.vercel.app](https://fireflies-clone-six-phi.vercel.app)  
+> **Backend API & Swagger Docs:** [https://firefliesclone-production-f0fbfc6f.up.railway.app/docs](https://firefliesclone-production-f0fbfc6f.up.railway.app/docs) (`GET /health` -> `ok`)
 
 ---
 
@@ -435,7 +436,7 @@ All suites passed after the final audit stabilization fixes:
 
 ## Free Deployment Architecture (₹0)
 
-Configured for zero-cost hosting using [backend/railway.toml](backend/railway.toml) and Next.js on Vercel:
-- **Frontend:** **Vercel Hobby** (`$0/month`, no credit card required; personal/non-commercial use, `100 GB` Fast Data Transfer/month, `Root Directory: frontend`, `NEXT_PUBLIC_API_URL` pointing to Railway `/api/v1`).
-- **Backend & Database:** **Railway Free Plan** (`$0/month`, no credit card required; `$5/month` recurring resource usage allowance after initial trial, `1` persistent Volume up to `0.5 GB` mounted at `/data`, `1 vCPU / 0.5 GB RAM` ceiling; services sleep after 5–10 min of idle time and wake on incoming requests with volumes preserved). With `DATABASE_URL=sqlite:////data/meetings.db`, Railway runs `alembic upgrade head && python -m seeds.seed --if-empty && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}` after `/data` is mounted. Verify actual volume/credit limits in the Railway dashboard during provisioning, and keep `TRUST_PROXY_HEADERS=true` only after verifying Railway's single-proxy `X-Forwarded-For` header behavior.
+Hosted at **$0 cost** with no credit card or paid plan attached:
+- **Public Frontend (Vercel Hobby — `$0/month`):** [https://fireflies-clone-six-phi.vercel.app](https://fireflies-clone-six-phi.vercel.app) (`Root Directory: frontend`, auto-deployed via GitHub, `NEXT_PUBLIC_API_URL=https://firefliesclone-production-f0fbfc6f.up.railway.app/api/v1`). Subject to Vercel Hobby personal/non-commercial terms (`100 GB` Fast Data Transfer/month).
+- **Public Backend & Persistent SQLite (Railway Limited Trial — `$0` / `$5.00` credit / 30 days, no card):** [https://firefliesclone-production-f0fbfc6f.up.railway.app](https://firefliesclone-production-f0fbfc6f.up.railway.app) · [Swagger API Docs](https://firefliesclone-production-f0fbfc6f.up.railway.app/docs) (`Root Directory: backend`, persistent volume mounted at `/data` with `DATABASE_URL=sqlite:////data/meetings.db`, runtime boot `alembic upgrade head && python -m seeds.seed --if-empty && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}` on port `8080`, `TRUST_PROXY_HEADERS=true`; `/data` volume persistence verified across container restarts). *Limitation:* Railway's Trial expires after 30 days or once `$5.00` credits are consumed unless moved to a Free/Hobby tier. [backend/railway.toml](backend/railway.toml) mirrors the build/start configuration in the repo.
 - **Additional Documentation:** [Architecture](docs/architecture.md) · [Database Schema](docs/database.md) · [REST API Reference](docs/api.md) · [Engineering Decisions](docs/decisions.md) · [Product Research](docs/product-research.md)
