@@ -6,7 +6,19 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
 from app.database import get_db
+from app.routers import (
+    action_items,
+    ask,
+    bookmarks,
+    chapters,
+    exports,
+    meetings,
+    search,
+    summaries,
+    transcripts,
+)
 
 settings = get_settings()
 
@@ -23,6 +35,19 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_exception_handlers(app)
+
+app.include_router(meetings.router, prefix=settings.API_V1_PREFIX)
+app.include_router(transcripts.router, prefix=settings.API_V1_PREFIX)
+app.include_router(summaries.router, prefix=settings.API_V1_PREFIX)
+app.include_router(chapters.router, prefix=settings.API_V1_PREFIX)
+app.include_router(action_items.router, prefix=settings.API_V1_PREFIX)
+app.include_router(bookmarks.router, prefix=settings.API_V1_PREFIX)
+app.include_router(search.router, prefix=settings.API_V1_PREFIX)
+app.include_router(exports.router, prefix=settings.API_V1_PREFIX)
+app.include_router(ask.router, prefix=settings.API_V1_PREFIX)
+app.include_router(ask.workspace_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/health", tags=["health"])

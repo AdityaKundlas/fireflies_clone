@@ -192,3 +192,55 @@ Response `200 OK`:
 
 ### `GET /api/v1/meetings/{meeting_id}/export?format=md|txt`
 Returns downloadable file (`Content-Disposition: attachment; filename="engineering-sprint-planning.md"`).
+
+---
+
+## 9. AskFred Grounded Meeting Q&A Endpoint
+
+### `POST /api/v1/meetings/{meeting_id}/ask`
+
+Answers natural-language questions grounded exclusively in the selected meeting's transcript, summary, decisions, chapters, and action items. Uses the backend-configured Gemini OpenAI-compatible API (`gemini-3.5-flash-lite`) when `LLM_API_KEY` is present, and automatically degrades to a clearly labeled deterministic fallback when credentials are missing, quota is exhausted, or citation validation fails.
+
+### `POST /api/v1/ask`
+
+Workspace-scoped AskFred endpoint used by the Home assistant and Meetings Library AskFred pane. Retrieves summaries, action items, and FTS5-matched transcript segments across recent meetings (`ASKFRED_MAX_CONTEXT_CHARS` bounded), uses the shared Gemini LLM client and rate/concurrency limiters, resolves clickable cross-meeting citations (`meeting_id`, `meeting_title`, `start_ms`, `quote`), and degrades cleanly to a deterministic workspace search fallback on provider error or missing credentials.
+
+Request (`2..1000` char trimmed `question`; optional `history` up to `6` `user`/`assistant` turns, `extra="forbid"`):
+```json
+{
+  "question": "How are outbound webhook retries and HMAC signatures handled?",
+  "history": [
+    { "role": "user", "content": "What release is this?" },
+    { "role": "assistant", "content": "The meeting covers the Q4 Checkout v2 release." }
+  ]
+}
+```
+
+Response (`200 OK`):
+```json
+{
+  "meeting_id": 1,
+  "question": "How are outbound webhook retries and HMAC signatures handled?",
+  "answer": "Outbound webhooks verify the HMAC signature before parsing the payload and cap exponential retries at 24 hours; after five failures, events route to the dead-letter queue.",
+  "answer_mode": "llm",
+  "provider_label": "Gemini AI",
+  "grounded": true,
+  "fallback_reason": null,
+  "citations": [
+    {
+      "segment_id": 4,
+      "sequence_number": 4,
+      "speaker_name": "Aditya Kundlas",
+      "start_ms": 23500,
+      "quote": "Good. For outbound webhooks, let's verify the HMAC signature before parsing the payload and cap exponential retries at 24 hours."
+    }
+  ]
+}
+```
+
+Validation & Safeguard Status Codes:
+- `200 OK`: Grounded AI answer (`answer_mode: "llm"`), deterministic fallback (`answer_mode: "transcript_fallback"`), or honest unanswerable response (`grounded: false`, `citations: []`).
+- `404 Not Found`: Unknown `meeting_id`.
+- `413 Payload Too Large`: Raw request exceeds `ASKFRED_MAX_REQUEST_BYTES` (`16384`).
+- `422 Unprocessable Entity`: Blank/oversized question, `>6` history turns, `system` role in history, or unknown fields (`extra="forbid"`).
+- `429 Too Many Requests`: In-memory per-client (`10/min`), global (`12/min`), or concurrent provider slot (`4`) limit exceeded.
