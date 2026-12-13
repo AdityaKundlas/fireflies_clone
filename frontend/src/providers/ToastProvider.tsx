@@ -106,7 +106,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-2.5 rounded-lg border border-ff-border bg-white px-3.5 py-2.5 shadow-lg text-sm text-ff-text"
+            className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-ff-border bg-white px-3.5 py-2.5 shadow-ff-popover text-sm text-ff-text"
           >
             {toast.variant === "success" && (
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />

@@ -24,31 +24,30 @@ export function TopHeaderBar({
   const triggerSearch = onOpenGlobalSearch || globalSearch?.openSearch;
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-ff-border bg-white px-3 sm:px-5">
-      <div className="flex items-center gap-3 min-w-0">
-        <h1 className="truncate whitespace-nowrap text-[16px] font-semibold text-ff-text">{title}</h1>
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-ff-border bg-white px-4 sm:px-5">
+      <div className="flex min-w-0 items-center gap-3">
+        <h1 className="truncate whitespace-nowrap text-[14px] font-medium text-ff-text">
+          {title}
+        </h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-2">
         {triggerSearch ? (
           <button
             type="button"
             onClick={triggerSearch}
             title="Search transcripts (Ctrl+K)"
-            className="flex h-8 items-center gap-2 whitespace-nowrap rounded-md border border-ff-border bg-ff-subtle px-2.5 text-xs text-ff-textMuted hover:bg-ff-hover hover:text-ff-text transition-colors"
+            aria-label="Global Search"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-ff-border bg-white text-ff-textSecondary transition-colors hover:bg-ff-hover hover:text-ff-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent/30"
           >
-            <Search className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden lg:inline-block rounded border border-ff-border bg-white px-1.5 py-0.5 font-mono text-[11px] text-ff-textMuted">
-              Ctrl K
-            </kbd>
+            <Search className="h-4 w-4" />
           </button>
         ) : (
           <Link
             href="/search"
             title="Global Search"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
             aria-label="Global Search"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-ff-border bg-white text-ff-textSecondary transition-colors hover:bg-ff-hover hover:text-ff-text"
           >
             <Search className="h-4 w-4" />
           </Link>
@@ -60,9 +59,14 @@ export function TopHeaderBar({
             showToast("All workspace meetings are up to date.", "info")
           }
           aria-label="Notifications"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
+          title="Notifications"
+          className="relative flex h-8 w-8 items-center justify-center rounded-md text-ff-textSecondary transition-colors hover:bg-ff-hover hover:text-ff-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent/30"
         >
           <Bell className="h-4 w-4" />
+          <span
+            aria-hidden="true"
+            className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-500"
+          />
         </button>
 
         {(onOpenImport || onOpenCreate) && (
@@ -70,7 +74,7 @@ export function TopHeaderBar({
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
-                className="flex h-8 items-center gap-1.5 rounded-md bg-ff-accent px-3 text-[13px] font-medium text-white hover:bg-ff-accentHover transition-colors"
+                className="flex h-8 items-center gap-1.5 rounded-md bg-ff-accent px-3 text-[13px] font-medium text-white transition-colors hover:bg-ff-accentHover focus:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent/40"
               >
                 <Video className="h-3.5 w-3.5" />
                 <span>Capture</span>
@@ -81,21 +85,21 @@ export function TopHeaderBar({
               <DropdownMenu.Content
                 align="end"
                 sideOffset={6}
-                className="z-50 w-56 rounded-lg border border-ff-border bg-white p-1.5 shadow-lg"
+                className="z-50 w-56 rounded-xl border border-ff-border bg-white p-1.5 shadow-ff-popover"
               >
                 {onOpenImport && (
                   <DropdownMenu.Item
                     onSelect={onOpenImport}
-                    className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
                   >
                     <Upload className="h-4 w-4" />
-                    <span>Import Transcript (.txt / .json)</span>
+                    <span>Upload / Import Transcript</span>
                   </DropdownMenu.Item>
                 )}
                 {onOpenCreate && (
                   <DropdownMenu.Item
                     onSelect={onOpenCreate}
-                    className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Create Manual Meeting</span>
@@ -105,13 +109,13 @@ export function TopHeaderBar({
                 <DropdownMenu.Item
                   onSelect={() =>
                     showToast(
-                      "Live meeting capture is coming soon. Use Import Transcript to add notes now.",
+                      "Live meeting capture is coming soon. Use Upload / Import Transcript to add notes now.",
                       "info"
                     )
                   }
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[13px] text-ff-textMuted hover:bg-ff-hover focus:outline-none"
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] text-ff-textMuted hover:bg-ff-hover focus:outline-none"
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2.5">
                     <FileText className="h-4 w-4" />
                     <span>Add to live meeting</span>
                   </span>

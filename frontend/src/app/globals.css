@@ -6,16 +6,17 @@
   --font-inter: "Inter";
   --ff-bg: #ffffff;
   --ff-surface: #ffffff;
-  --ff-surface-subtle: #fafafa;
+  --ff-surface-subtle: #f9fafb;
   --ff-surface-hover: #f3f4f6;
   --ff-border: #e5e7eb;
-  --ff-accent: #6b4eff;
-  --ff-accent-hover: #5b3df5;
-  --ff-accent-soft: #f5f3ff;
-  --ff-accent-border: #ddd6fe;
-  --ff-text-primary: #151618;
-  --ff-text-secondary: #2d3648;
-  --ff-text-muted: #525866;
+  --ff-border-subtle: #f1f3f5;
+  --ff-accent: #6938ef;
+  --ff-accent-hover: #5925dc;
+  --ff-accent-soft: #f4f3ff;
+  --ff-accent-border: #d9d6fe;
+  --ff-text-primary: #101828;
+  --ff-text-secondary: #344054;
+  --ff-text-muted: #667085;
   --ff-timestamp: #4f46e5;
 }
 
@@ -36,4 +37,24 @@ body {
   font-size: 14px;
   line-height: 1.428571429;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle Fireflies-style thin scrollbars for independently scrolling panes */
+.ff-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ff-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ff-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #d0d5dd;
+  border-radius: 9999px;
+}
+
+.ff-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #98a2b3;
 }
