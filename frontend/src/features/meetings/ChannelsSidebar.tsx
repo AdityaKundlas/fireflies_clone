@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Hash, Plus, Search, Upload, Video } from "lucide-react";
+import { Bot, Files, Hash, Plus, Search, Upload } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -25,7 +25,7 @@ export function ChannelsSidebar({
     badge?: string;
   }[] = [
     { id: "my", label: "My Meetings", icon: Hash },
-    { id: "all", label: "All Meetings", icon: Video },
+    { id: "all", label: "All Meetings", icon: Files },
     { id: "voice", label: "Voice Agent Meetings", icon: Bot },
     { id: "uploads", label: "Uploads", icon: Upload, badge: "NEW" },
   ];

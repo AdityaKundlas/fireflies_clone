@@ -105,6 +105,8 @@ export function MeetingsFilterBar({
             </button>
           </div>
 
+          <div className="hidden sm:block h-4 w-px bg-ff-borderSubtle" />
+
           {/* Two-Pane Filters Popover Trigger (matches ~487px live popover) */}
           <div className="relative" ref={popoverRef}>
             <button

@@ -2,17 +2,17 @@
 
 import * as Tooltip from "@radix-ui/react-tooltip";
 import {
-  BarChart3,
+  BarChart2,
   Bot,
-  CalendarDays,
+  CalendarCheck,
   Download,
   Home,
   Layers,
-  Search,
   Settings,
   Sparkles,
   UserPlus,
   Video,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -40,7 +40,7 @@ function RailItem({
   const { showToast } = useToast();
   const baseClass = `relative flex h-8 w-10 items-center justify-center rounded-md transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent/40 ${
     active
-      ? "bg-ff-accentSoft text-ff-accent"
+      ? "bg-ff-hover text-ff-text"
       : "text-ff-textMuted hover:bg-ff-hover hover:text-ff-text"
   }`;
 
@@ -92,7 +92,6 @@ export function SidebarRail() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const isMeetings = pathname.startsWith("/meetings");
-  const isSearch = pathname.startsWith("/search");
   const isIntegrations = pathname.startsWith("/integrations");
   const isSettings = pathname.startsWith("/settings");
 
@@ -102,66 +101,63 @@ export function SidebarRail() {
         aria-label="Primary Workspace Navigation"
         className="flex h-full w-14 shrink-0 flex-col items-center justify-between border-r border-ff-border bg-white py-3 select-none"
       >
-        <div className="flex flex-col items-center gap-1">
-          {/* Top Workspace Avatar Badge (20x20 inside 40x32 hit button) */}
+        <div className="flex flex-col items-center">
+          {/* Top Workspace Avatar Badge with Fireflies vertical gap before Home */}
           <ProfilePopover>
             <button
               type="button"
               aria-label="Workspace profile menu"
-              className="mb-2 flex h-8 w-10 items-center justify-center rounded-md hover:bg-ff-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent/40"
+              className="mb-6 flex h-8 w-10 items-center justify-center rounded-md hover:bg-ff-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ff-accent/40"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded bg-ff-accent text-[11px] font-semibold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded bg-ff-accent text-[11px] font-medium text-white">
                 A
               </span>
             </button>
           </ProfilePopover>
 
-          <RailItem label="Home" href="/" active={isHome}>
-            <Home className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
-          <RailItem label="Meetings" href="/meetings" active={isMeetings}>
-            <Video className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
-          <RailItem label="Global Search" href="/search" active={isSearch}>
-            <Search className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
-          <RailItem label="Upcoming Meetings" comingSoon>
-            <CalendarDays className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
-          <RailItem label="AI Apps & Skills" comingSoon>
-            <Sparkles className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
+          <div className="flex flex-col items-center gap-1">
+            <RailItem label="Home" href="/" active={isHome}>
+              <Home className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
+            <RailItem label="Meetings" href="/meetings" active={isMeetings}>
+              <Video className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
+            <RailItem label="Upcoming Meetings" comingSoon>
+              <CalendarCheck className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
+            <RailItem label="AI Apps & Skills" comingSoon>
+              <Sparkles className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
 
-          <div className="my-1.5 h-px w-6 bg-ff-border" />
+            <div className="my-2 h-px w-6 bg-ff-borderSubtle" />
 
-          <RailItem label="Analytics" comingSoon>
-            <BarChart3 className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
-          <RailItem label="Voice Agents" comingSoon>
-            <Bot className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
+            <RailItem label="Analytics" comingSoon>
+              <BarChart2 className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
+            <RailItem label="Voice Agents" comingSoon>
+              <Bot className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
 
-          <div className="my-1.5 h-px w-6 bg-ff-border" />
+            <div className="my-2 h-px w-6 bg-ff-borderSubtle" />
 
-          <RailItem
-            label="Integrations"
-            href="/integrations"
-            active={isIntegrations}
-            statusDot
-          >
-            <Layers className="h-[17px] w-[17px]" strokeWidth={1.75} />
-          </RailItem>
+            <RailItem label="Automations & Apps" comingSoon statusDot>
+              <Zap className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            </RailItem>
+          </div>
         </div>
 
         <div className="flex flex-col items-center gap-1">
           <RailItem label="Invite teammates" comingSoon>
-            <UserPlus className="h-[17px] w-[17px]" strokeWidth={1.75} />
+            <UserPlus className="h-[16px] w-[16px]" strokeWidth={1.65} />
           </RailItem>
           <RailItem label="Desktop App" comingSoon>
-            <Download className="h-[17px] w-[17px]" strokeWidth={1.75} />
+            <Download className="h-[16px] w-[16px]" strokeWidth={1.65} />
+          </RailItem>
+          <RailItem label="Integrations" href="/integrations" active={isIntegrations}>
+            <Layers className="h-[16px] w-[16px]" strokeWidth={1.65} />
           </RailItem>
           <RailItem label="Settings" href="/settings" active={isSettings}>
-            <Settings className="h-[17px] w-[17px]" strokeWidth={1.75} />
+            <Settings className="h-[16px] w-[16px]" strokeWidth={1.65} />
           </RailItem>
         </div>
       </aside>
