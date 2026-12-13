@@ -1,7 +1,16 @@
 "use client";
 
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Bell, ChevronDown, FileText, Plus, Search, Upload, Video } from "lucide-react";
+import {
+  Bell,
+  Calendar,
+  ChevronDown,
+  Mic,
+  Plus,
+  Search,
+  Upload,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import { useGlobalSearchModal } from "@/components/layout/AppShell";
 import { useToast } from "@/providers/ToastProvider";
@@ -85,27 +94,8 @@ export function TopHeaderBar({
               <DropdownMenu.Content
                 align="end"
                 sideOffset={6}
-                className="z-50 w-56 rounded-xl border border-ff-border bg-white p-1.5 shadow-ff-popover"
+                className="z-50 w-64 rounded-xl border border-ff-border bg-white p-1.5 shadow-ff-popover"
               >
-                {onOpenImport && (
-                  <DropdownMenu.Item
-                    onSelect={onOpenImport}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
-                  >
-                    <Upload className="h-4 w-4" />
-                    <span>Upload / Import Transcript</span>
-                  </DropdownMenu.Item>
-                )}
-                {onOpenCreate && (
-                  <DropdownMenu.Item
-                    onSelect={onOpenCreate}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span>Create Manual Meeting</span>
-                  </DropdownMenu.Item>
-                )}
-                <DropdownMenu.Separator className="my-1 h-px bg-ff-border" />
                 <DropdownMenu.Item
                   onSelect={() =>
                     showToast(
@@ -113,16 +103,75 @@ export function TopHeaderBar({
                       "info"
                     )
                   }
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] text-ff-textMuted hover:bg-ff-hover focus:outline-none"
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-hover focus:outline-none"
                 >
                   <span className="flex items-center gap-2.5">
-                    <FileText className="h-4 w-4" />
+                    <Video className="h-4 w-4 text-ff-textSecondary" />
                     <span>Add to live meeting</span>
                   </span>
-                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium">
+                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-ff-textMuted">
                     Soon
                   </span>
                 </DropdownMenu.Item>
+
+                <DropdownMenu.Item
+                  onSelect={() =>
+                    showToast(
+                      "Calendar scheduling is coming soon. Use Create Manual Meeting to add a meeting now.",
+                      "info"
+                    )
+                  }
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-hover focus:outline-none"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Calendar className="h-4 w-4 text-ff-textSecondary" />
+                    <span>Schedule new meeting</span>
+                  </span>
+                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-ff-textMuted">
+                    Soon
+                  </span>
+                </DropdownMenu.Item>
+
+                {onOpenImport && (
+                  <DropdownMenu.Item
+                    onSelect={onOpenImport}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ff-text hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
+                  >
+                    <Upload className="h-4 w-4" />
+                    <span>Upload / Import Transcript</span>
+                  </DropdownMenu.Item>
+                )}
+
+                <DropdownMenu.Item
+                  onSelect={() =>
+                    showToast(
+                      "Browser audio recording is coming soon. Use Upload / Import Transcript to add notes now.",
+                      "info"
+                    )
+                  }
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] text-ff-textSecondary hover:bg-ff-hover focus:outline-none"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Mic className="h-4 w-4 text-ff-textSecondary" />
+                    <span>Start recording</span>
+                  </span>
+                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-ff-textMuted">
+                    Soon
+                  </span>
+                </DropdownMenu.Item>
+
+                {onOpenCreate && (
+                  <>
+                    <DropdownMenu.Separator className="my-1 h-px bg-ff-borderSubtle" />
+                    <DropdownMenu.Item
+                      onSelect={onOpenCreate}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ff-text hover:bg-ff-accentSoft hover:text-ff-accent focus:outline-none"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>Create Manual Meeting</span>
+                    </DropdownMenu.Item>
+                  </>
+                )}
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>

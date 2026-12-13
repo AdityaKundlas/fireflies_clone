@@ -20,11 +20,12 @@ def preview_import(
     fmt: str,
     title: str | None = None,
     language: str | None = None,
+    fallback_title: str | None = None,
 ) -> ImportPreviewResponse:
     """Parse and validate transcript without persisting any rows."""
     settings = get_settings()
     parsed = parse_transcript_content(content, fmt, settings.MAX_IMPORT_BYTES)
-    resolved_title = (title or parsed.title or "Imported Meeting").strip()
+    resolved_title = (title or parsed.title or fallback_title or "Imported Meeting").strip()
     resolved_lang = (language or parsed.language or "English (Global)").strip()
 
     return ImportPreviewResponse(
@@ -53,12 +54,13 @@ def import_meeting(
     title: str | None = None,
     meeting_date: datetime | None = None,
     language: str | None = None,
+    fallback_title: str | None = None,
 ) -> MeetingDetailResponse:
     """Atomically import a parsed transcript into meeting, participants, segments, and summary."""
     settings = get_settings()
     parsed: ParsedTranscript = parse_transcript_content(content, fmt, settings.MAX_IMPORT_BYTES)
 
-    resolved_title = (title or parsed.title or "Imported Meeting").strip()
+    resolved_title = (title or parsed.title or fallback_title or "Imported Meeting").strip()
     resolved_lang = (language or parsed.language or "English (Global)").strip()
     resolved_date = to_utc_naive(meeting_date) if meeting_date else utcnow()
 

@@ -129,6 +129,37 @@ def test_atomic_import_and_rollback_on_failure(db_and_client):
         assert "Should Rollback" not in titles
 
 
+def test_exported_txt_transcript_roundtrip_import(db_and_client):
+    Session, client = db_and_client
+    with Session() as db:
+        seed_database(db)
+
+    source_meeting = client.get("/api/v1/meetings?limit=1").json()["items"][0]
+    export_resp = client.get(f"/api/v1/meetings/{source_meeting['id']}/export?format=txt")
+    assert export_resp.status_code == 200
+    exported_bytes = export_resp.content
+
+    preview_resp = client.post(
+        "/api/v1/meetings/import/preview",
+        files={"file": ("exported.txt", exported_bytes, "text/plain")},
+    )
+    assert preview_resp.status_code == 200
+    preview_data = preview_resp.json()
+    assert preview_data["title"] == source_meeting["title"]
+    assert preview_data["estimated_timestamps"] is False
+    assert len(preview_data["segments"]) >= 1
+
+    import_resp = client.post(
+        "/api/v1/meetings/import",
+        files={"file": ("exported.txt", exported_bytes, "text/plain")},
+    )
+    assert import_resp.status_code == 201
+    imported = import_resp.json()
+    assert imported["title"] == source_meeting["title"]
+    assert imported["source_type"] == "imported"
+    assert imported["segments_count"] == len(preview_data["segments"])
+
+
 def test_transcript_editing_and_cross_meeting_isolation(db_and_client):
     Session, client = db_and_client
     with Session() as db:

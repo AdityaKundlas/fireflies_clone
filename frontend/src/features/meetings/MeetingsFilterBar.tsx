@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Filter, Search, SlidersHorizontal, User, X } from "lucide-react";
+import { Calendar, Filter, ListFilter, Search, SlidersHorizontal, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getLocalDateDaysAgo } from "@/lib/format";
 import type { MeetingSortOption, SourceType } from "@/types/api";
@@ -121,7 +121,7 @@ export function MeetingsFilterBar({
                   : "border-ff-border bg-white text-ff-textSecondary hover:bg-ff-hover"
               }`}
             >
-              <Filter className="h-3.5 w-3.5" />
+              <ListFilter className="h-3.5 w-3.5" />
               <span className="hidden xl:inline">Filters</span>
               {activeFilterCount > 0 && (
                 <span className="rounded-full bg-ff-accent px-1.5 py-0.2 text-[11px] font-semibold text-white">

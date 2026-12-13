@@ -10,6 +10,8 @@ _TIMESTAMP_LINE_RE = re.compile(
     r"^\s*\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+([^:\n]{1,120}):\s*(.+?)\s*$"
 )
 _SPEAKER_ONLY_RE = re.compile(r"^\s*([^:\[\]\n]{1,120}):\s*(.+?)\s*$")
+_EQ_UNDERLINE_RE = re.compile(r"^=+$")
+_DASH_UNDERLINE_RE = re.compile(r"^-{3,}$")
 
 
 @dataclass(frozen=True)
@@ -164,14 +166,46 @@ def parse_json_transcript(raw_text: str) -> ParsedTranscript:
     )
 
 
+def _extract_exported_txt_section(
+    lines: list[str],
+) -> tuple[str | None, str | None, list[str]]:
+    """Extract metadata and dialogue lines when parsing an exported Fireflies TXT report."""
+    for idx in range(len(lines) - 1):
+        if lines[idx].strip().upper() == "TRANSCRIPT" and _DASH_UNDERLINE_RE.match(lines[idx + 1]):
+            header_lines = lines[:idx]
+            body_lines = lines[idx + 2 :]
+            if not body_lines:
+                raise DomainValidationError(
+                    "Exported transcript contains no dialogue lines after TRANSCRIPT header.",
+                    code="EMPTY_TRANSCRIPT",
+                )
+            extracted_title: str | None = None
+            if len(header_lines) >= 2 and _EQ_UNDERLINE_RE.match(header_lines[1]):
+                candidate = header_lines[0].strip()
+                if candidate:
+                    extracted_title = candidate
+            extracted_language: str | None = None
+            for hline in header_lines:
+                if hline.lower().startswith("language:"):
+                    val = hline.split(":", 1)[1].strip()
+                    if val:
+                        extracted_language = val
+                    break
+            return extracted_title, extracted_language, body_lines
+    return None, None, lines
+
+
 def parse_txt_transcript(raw_text: str) -> ParsedTranscript:
-    """Parse plain-text transcripts with optional [MM:SS] / [HH:MM:SS] prefixes."""
-    lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
-    if not lines:
+    """Parse plain-text transcripts, including exported Fireflies TXT reports."""
+    cleaned_text = raw_text.lstrip("\ufeff")
+    raw_lines = [line.strip() for line in cleaned_text.splitlines() if line.strip()]
+    if not raw_lines:
         raise DomainValidationError(
             "Transcript content cannot be empty.",
             code="EMPTY_TRANSCRIPT",
         )
+
+    extracted_title, extracted_language, lines = _extract_exported_txt_section(raw_lines)
 
     timestamped_entries: list[tuple[int, str, str]] = []
     untimestamped_entries: list[tuple[str, str]] = []
@@ -250,8 +284,8 @@ def parse_txt_transcript(raw_text: str) -> ParsedTranscript:
         estimated = True
 
     return ParsedTranscript(
-        title=None,
-        language=None,
+        title=extracted_title,
+        language=extracted_language,
         duration_ms=max(seg.end_ms for seg in segments),
         estimated_timestamps=estimated,
         participants=_dedupe_participants(segments),

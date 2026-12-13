@@ -6,6 +6,7 @@ import {
   Bot,
   ChevronLeft,
   ChevronRight,
+  Plus,
   RefreshCw,
   Upload,
   Users,
@@ -67,7 +68,15 @@ export function MeetingsLibrary() {
   );
 
   const [importOpen, setImportOpen] = useState(false);
+  const [importInitialMode, setImportInitialMode] = useState<"paste" | "file">(
+    "paste"
+  );
   const [createOpen, setCreateOpen] = useState(false);
+
+  const openImportDialog = (mode: "paste" | "file" = "paste") => {
+    setImportInitialMode(mode);
+    setImportOpen(true);
+  };
   const [editingMeeting, setEditingMeeting] = useState<MeetingListItem | null>(
     null
   );
@@ -189,9 +198,16 @@ export function MeetingsLibrary() {
       urlParticipant ||
       urlDateFrom ||
       urlDateTo ||
-      urlSource ||
+      (activeChannel !== "uploads" && urlSource) ||
       urlSort !== "newest"
   );
+
+  const isEmptyUploadsView =
+    activeChannel === "uploads" &&
+    !isLoading &&
+    !isError &&
+    !hasFilters &&
+    (!data || data.items.length === 0);
 
   return (
     <>
@@ -212,7 +228,7 @@ export function MeetingsLibrary() {
                 ? "Voice Agent Meetings"
                 : "Meetings"
             }
-            onOpenImport={() => setImportOpen(true)}
+            onOpenImport={() => openImportDialog("paste")}
             onOpenCreate={() => setCreateOpen(true)}
           />
 
@@ -244,40 +260,42 @@ export function MeetingsLibrary() {
           <div className="flex min-h-0 flex-1 overflow-hidden">
             {/* Column 3: Fluid Meetings Feed */}
             <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white">
-              <MeetingsFilterBar
-                scopeTab={scopeTab}
-                onScopeTabChange={setScopeTab}
-                searchInput={searchInput}
-                onSearchInputChange={setSearchInput}
-                participant={urlParticipant}
-                onParticipantChange={(val) =>
-                  updateParams({ participant: val || null, page: null })
-                }
-                dateFrom={urlDateFrom}
-                dateTo={urlDateTo}
-                onDateRangeChange={(from, to) => {
-                  const patch: Record<string, string | null> = { page: null };
-                  if (from !== undefined) patch.date_from = from || null;
-                  if (to !== undefined) patch.date_to = to || null;
-                  updateParams(patch);
-                }}
-                sourceType={urlSource}
-                onSourceTypeChange={(val) =>
-                  updateParams({ source_type: val || null, page: null })
-                }
-                sort={urlSort}
-                onSortChange={(val) =>
-                  updateParams({
-                    sort: val === "newest" ? null : val,
-                    page: null,
-                  })
-                }
-                onClearAll={() => {
-                  setSearchInput("");
-                  latestQueryRef.current = "";
-                  router.replace(pathname, { scroll: false });
-                }}
-              />
+              {!isEmptyUploadsView && activeChannel !== "voice" && (
+                <MeetingsFilterBar
+                  scopeTab={scopeTab}
+                  onScopeTabChange={setScopeTab}
+                  searchInput={searchInput}
+                  onSearchInputChange={setSearchInput}
+                  participant={urlParticipant}
+                  onParticipantChange={(val) =>
+                    updateParams({ participant: val || null, page: null })
+                  }
+                  dateFrom={urlDateFrom}
+                  dateTo={urlDateTo}
+                  onDateRangeChange={(from, to) => {
+                    const patch: Record<string, string | null> = { page: null };
+                    if (from !== undefined) patch.date_from = from || null;
+                    if (to !== undefined) patch.date_to = to || null;
+                    updateParams(patch);
+                  }}
+                  sourceType={urlSource}
+                  onSourceTypeChange={(val) =>
+                    updateParams({ source_type: val || null, page: null })
+                  }
+                  sort={urlSort}
+                  onSortChange={(val) =>
+                    updateParams({
+                      sort: val === "newest" ? null : val,
+                      page: null,
+                    })
+                  }
+                  onClearAll={() => {
+                    setSearchInput("");
+                    latestQueryRef.current = "";
+                    router.replace(pathname, { scroll: false });
+                  }}
+                />
+              )}
 
               <div className="ff-scrollbar flex-1 overflow-y-auto">
                 {activeChannel === "voice" ? (
@@ -356,6 +374,58 @@ export function MeetingsLibrary() {
                       Retry
                     </button>
                   </div>
+                ) : isEmptyUploadsView ? (
+                  <div className="flex min-h-full flex-col items-center justify-center px-6 py-16 text-center">
+                    <div
+                      aria-hidden="true"
+                      className="mb-7 flex flex-col items-center select-none"
+                    >
+                      <div className="flex w-52 items-center gap-3 rounded-lg border border-ff-borderSubtle bg-white px-3.5 py-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#F1F3F7] text-[11px] font-medium text-ff-textSecondary">
+                          K
+                        </span>
+                        <div className="flex-1 space-y-1.5">
+                          <div className="h-2 w-24 rounded-full bg-[#ECEFF4]" />
+                          <div className="h-1.5 w-12 rounded-full bg-[#F3F5F8]" />
+                        </div>
+                      </div>
+                      <div className="-mt-1 z-10 flex w-64 items-center gap-3 rounded-lg border border-ff-borderSubtle bg-white px-4 py-3 shadow-[0_4px_12px_rgba(15,23,42,0.06)]">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#F1F3F7] text-[11px] font-medium text-ff-textSecondary">
+                          A
+                        </span>
+                        <div className="flex-1 space-y-1.5">
+                          <div className="h-2 w-32 rounded-full bg-[#ECEFF4]" />
+                          <div className="h-1.5 w-14 rounded-full bg-[#F3F5F8]" />
+                        </div>
+                      </div>
+                      <div className="-mt-1 flex w-52 items-center gap-3 rounded-lg border border-ff-borderSubtle bg-white px-3.5 py-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#F1F3F7] text-[11px] font-medium text-ff-textSecondary">
+                          R
+                        </span>
+                        <div className="flex-1 space-y-1.5">
+                          <div className="h-2 w-24 rounded-full bg-[#ECEFF4]" />
+                          <div className="h-1.5 w-10 rounded-full bg-[#F3F5F8]" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <h2 className="text-[15px] font-medium text-ff-text">
+                      Upload meeting transcripts
+                    </h2>
+                    <p className="mt-2 max-w-md text-xs leading-relaxed text-ff-textMuted">
+                      Up to 2 MB per file. Supports Fireflies .txt exports, [MM:SS]
+                      or Speaker: Text transcripts, and structured .json files.
+                      Audio &amp; video transcription is coming soon.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => openImportDialog("file")}
+                      className="mt-5 inline-flex h-10 w-full max-w-[340px] items-center justify-center gap-1.5 rounded-lg bg-ff-accent px-5 text-[13px] font-medium text-white shadow-sm transition-colors hover:bg-ff-accentHover"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>Upload Meeting</span>
+                    </button>
+                  </div>
                 ) : !data || data.items.length === 0 ? (
                   <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-ff-accentSoft text-ff-accent">
@@ -386,7 +456,7 @@ export function MeetingsLibrary() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setImportOpen(true)}
+                          onClick={() => openImportDialog("paste")}
                           className="inline-flex h-8 items-center gap-1.5 rounded-md bg-ff-accent px-3.5 text-xs font-medium text-white hover:bg-ff-accentHover"
                         >
                           <Upload className="h-3.5 w-3.5" />
@@ -478,7 +548,11 @@ export function MeetingsLibrary() {
         </div>
       </div>
 
-      <ImportMeetingDialog open={importOpen} onOpenChange={setImportOpen} />
+      <ImportMeetingDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        initialMode={importInitialMode}
+      />
       <CreateMeetingDialog open={createOpen} onOpenChange={setCreateOpen} />
       <EditMeetingDialog
         meeting={editingMeeting}

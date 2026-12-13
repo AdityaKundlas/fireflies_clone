@@ -27,7 +27,7 @@ router = APIRouter(prefix="/meetings", tags=["meetings"])
 
 async def _extract_import_inputs(
     request: Request,
-) -> tuple[str, str, str | None, datetime | None, str | None]:
+) -> tuple[str, str, str | None, datetime | None, str | None, str | None]:
     content_type = request.headers.get("content-type", "").lower()
     max_bytes = get_settings().MAX_IMPORT_BYTES
 
@@ -80,10 +80,11 @@ async def _extract_import_inputs(
                         "Unsupported file extension. Upload a .txt or .json transcript.",
                         code="UNSUPPORTED_FORMAT",
                     )
-            if not title_val and filename:
+            fallback_title: str | None = None
+            if filename:
                 stem = filename.rsplit(".", 1)[0].replace("-", " ").replace("_", " ").strip()
-                title_val = stem or None
-            return text_content, fmt_raw, title_val, parsed_date, lang_val
+                fallback_title = stem or None
+            return text_content, fmt_raw, title_val, parsed_date, lang_val, fallback_title
 
         if isinstance(raw_content_field, str) and raw_content_field.strip():
             if len(raw_content_field.encode("utf-8")) > max_bytes:
@@ -91,7 +92,7 @@ async def _extract_import_inputs(
                     f"Transcript content exceeds maximum allowed size of {max_bytes} bytes.",
                     code="IMPORT_TOO_LARGE",
                 )
-            return raw_content_field, fmt_raw or "txt", title_val, parsed_date, lang_val
+            return raw_content_field, fmt_raw or "txt", title_val, parsed_date, lang_val, None
 
         raise DomainValidationError(
             "Provide a transcript file or text content.",
@@ -119,7 +120,7 @@ async def _extract_import_inputs(
             code="IMPORT_TOO_LARGE",
         )
 
-    return payload.content, payload.format, payload.title, payload.meeting_date, payload.language
+    return payload.content, payload.format, payload.title, payload.meeting_date, payload.language, None
 
 
 @router.get("", response_model=MeetingListResponse)
@@ -157,12 +158,15 @@ def create_meeting(
 
 @router.post("/import/preview", response_model=ImportPreviewResponse)
 async def preview_import(request: Request) -> ImportPreviewResponse:
-    content, fmt, title, _meeting_date, language = await _extract_import_inputs(request)
+    content, fmt, title, _meeting_date, language, fallback_title = await _extract_import_inputs(
+        request
+    )
     return import_service.preview_import(
         content=content,
         fmt=fmt,
         title=title,
         language=language,
+        fallback_title=fallback_title,
     )
 
 
@@ -175,7 +179,9 @@ async def import_meeting(
     request: Request,
     db: Session = Depends(get_db),
 ) -> MeetingDetailResponse:
-    content, fmt, title, meeting_date, language = await _extract_import_inputs(request)
+    content, fmt, title, meeting_date, language, fallback_title = await _extract_import_inputs(
+        request
+    )
     return import_service.import_meeting(
         db,
         content=content,
@@ -183,6 +189,7 @@ async def import_meeting(
         title=title,
         meeting_date=meeting_date,
         language=language,
+        fallback_title=fallback_title,
     )
 
 

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, FileUp, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { api, ApiError } from "@/lib/api";
 import { formatDurationCompact, formatMsToTimestamp } from "@/lib/format";
@@ -13,6 +13,7 @@ import type { ImportPreviewResponse } from "@/types/api";
 interface ImportMeetingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialMode?: "paste" | "file";
 }
 
 const SAMPLE_TXT = `[00:00] Aditya: Let's review the checkout latency metrics before release.
@@ -22,18 +23,25 @@ const SAMPLE_TXT = `[00:00] Aditya: Let's review the checkout latency metrics be
 export function ImportMeetingDialog({
   open,
   onOpenChange,
+  initialMode = "paste",
 }: ImportMeetingDialogProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
-  const [mode, setMode] = useState<"paste" | "file">("paste");
+  const [mode, setMode] = useState<"paste" | "file">(initialMode);
   const [title, setTitle] = useState("");
   const [format, setFormat] = useState<"txt" | "json">("txt");
   const [content, setContent] = useState(SAMPLE_TXT);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode);
+    }
+  }, [open, initialMode]);
 
   const buildPayload = () => {
     if (mode === "file") {
@@ -145,7 +153,7 @@ export function ImportMeetingDialog({
                 setTitle(e.target.value);
                 setPreview(null);
               }}
-              placeholder="e.g. Checkout Latency Sync (optional for JSON)"
+              placeholder="e.g. Checkout Latency Sync (optional for JSON or Fireflies exports)"
               className="h-9 w-full rounded-md border border-ff-border px-3 text-[13px] focus:border-ff-accent focus:outline-none"
             />
           </div>
@@ -195,7 +203,9 @@ export function ImportMeetingDialog({
             <span className="text-[13px] font-medium text-ff-text">
               {selectedFile ? selectedFile.name : "Choose a .txt or .json transcript file"}
             </span>
-            <span className="mt-1 text-xs text-ff-textMuted">Max file size: 2 MB</span>
+            <span className="mt-1 text-xs text-ff-textMuted">
+              Max file size: 2 MB · Supports Fireflies .txt exports, [MM:SS] Speaker: Text, and .json
+            </span>
             <input
               type="file"
               accept=".txt,.json,text/plain,application/json"
