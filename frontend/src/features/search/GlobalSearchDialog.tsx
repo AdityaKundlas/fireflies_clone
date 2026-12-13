@@ -123,7 +123,7 @@ export function GlobalSearchDialog({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-semibold text-ff-text">
+                        <span className="truncate text-xs font-medium text-ff-text">
                           {item.meeting_title}
                         </span>
                         <span className="shrink-0 rounded bg-ff-accentSoft px-1.5 py-0.5 font-mono text-[11px] font-medium text-ff-timestamp">

@@ -109,7 +109,7 @@ function GlobalSearchContent() {
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <h2 className="truncate text-[14px] font-semibold text-ff-text">
+                        <h2 className="truncate text-[14px] font-medium text-ff-text">
                           {hit.meeting_title}
                         </h2>
                         <p className="text-xs text-ff-textMuted">

@@ -193,10 +193,10 @@ export function TranscriptPanel({
             role="tab"
             aria-selected={activeTab === "transcript"}
             onClick={() => onTabChange("transcript")}
-            className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-[13px] transition-colors ${
               activeTab === "transcript"
-                ? "border-ff-accent text-ff-text"
-                : "border-transparent text-ff-textMuted hover:text-ff-text"
+                ? "border-ff-accent font-medium text-ff-text"
+                : "border-transparent font-normal text-ff-textMuted hover:text-ff-text"
             }`}
           >
             <FileText className="h-3.5 w-3.5" />
@@ -207,10 +207,10 @@ export function TranscriptPanel({
             role="tab"
             aria-selected={activeTab === "askfred"}
             onClick={() => onTabChange("askfred")}
-            className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-[13px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-[13px] transition-colors ${
               activeTab === "askfred"
-                ? "border-ff-accent text-ff-text"
-                : "border-transparent text-ff-textMuted hover:text-ff-text"
+                ? "border-ff-accent font-medium text-ff-text"
+                : "border-transparent font-normal text-ff-textMuted hover:text-ff-text"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 text-ff-accent" />
@@ -317,7 +317,7 @@ export function TranscriptPanel({
                     scrollToSegmentId(activeSegment.id);
                   }
                 }}
-                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-ff-border bg-white px-3 py-1.5 text-xs font-medium text-ff-textSecondary shadow-ff-popover hover:border-ff-accentBorder hover:text-ff-accent transition-colors"
+                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-ff-border bg-white px-3 py-1.5 text-xs font-normal text-ff-textSecondary shadow-ff-popover hover:border-ff-accentBorder hover:text-ff-accent transition-colors"
               >
                 <RefreshCw className="h-3 w-3 text-ff-accent" />
                 <span>Sync with audio</span>

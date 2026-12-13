@@ -33,7 +33,7 @@ function MeetingDetailsBody({ meeting }: { meeting: MeetingListItem }) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-[15px] font-semibold leading-snug text-ff-text">
+        <h2 className="text-[15px] font-medium leading-snug text-ff-text">
           {meeting.title}
         </h2>
         <div className="mt-2.5 space-y-1.5 text-xs text-ff-textMuted">
@@ -53,7 +53,7 @@ function MeetingDetailsBody({ meeting }: { meeting: MeetingListItem }) {
       </div>
 
       <div className="rounded-lg border border-ff-borderSubtle bg-ff-subtle p-3">
-        <p className="mb-1.5 text-xs font-semibold text-ff-text">
+        <p className="mb-1.5 text-xs font-medium text-ff-text">
           Summary Preview
         </p>
         <p className="text-xs leading-5 text-ff-textSecondary">
@@ -62,7 +62,7 @@ function MeetingDetailsBody({ meeting }: { meeting: MeetingListItem }) {
       </div>
 
       <div>
-        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ff-text">
+        <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ff-text">
           <Users className="h-3.5 w-3.5 text-ff-textMuted" />
           <span>Participants ({meeting.participants.length})</span>
         </div>
@@ -123,7 +123,7 @@ export function MeetingsRightPane({
         {detailsMeeting ? (
           <>
             <div className="flex h-12 shrink-0 items-center justify-between border-b border-ff-borderSubtle px-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-ff-textMuted">
+              <span className="text-xs font-medium uppercase tracking-wider text-ff-textMuted">
                 Meeting Details
               </span>
               <button
@@ -186,7 +186,7 @@ export function MeetingsRightPane({
                 <div className="rounded-xl border border-ff-accentBorder/70 bg-ff-accentSoft/60 p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs leading-relaxed text-ff-textSecondary">
-                      <span className="font-semibold text-ff-text">
+                      <span className="font-medium text-ff-text">
                         AskFred Meeting Q&amp;A
                       </span>{" "}
                       runs inside individual Meeting Notepads with verified
@@ -208,10 +208,10 @@ export function MeetingsRightPane({
 
               <div className="my-auto py-6">
                 <Sparkles className="h-5 w-5 text-emerald-500" />
-                <p className="mt-3 text-[15px] font-semibold text-ff-text">
+                <p className="mt-3 text-[15px] font-medium text-ff-text">
                   Hi Aditya!
                 </p>
-                <p className="mt-0.5 text-[15px] font-medium text-ff-textSecondary">
+                <p className="mt-0.5 text-[14px] font-normal text-ff-textSecondary">
                   Ask a question inside any meeting
                 </p>
 
@@ -221,7 +221,7 @@ export function MeetingsRightPane({
                       <Link
                         key={m.id}
                         href={`/meetings/${m.id}?tab=askfred`}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-ff-border bg-white px-3 py-2 text-xs font-medium text-ff-textSecondary hover:border-ff-accentBorder hover:bg-ff-accentSoft/40 hover:text-ff-accent transition-colors"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-ff-border bg-white px-3 py-2 text-xs font-normal text-ff-textSecondary hover:border-ff-accentBorder hover:bg-ff-accentSoft/40 hover:text-ff-accent transition-colors"
                       >
                         <span className="truncate">{m.title}</span>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0" />

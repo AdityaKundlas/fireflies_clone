@@ -80,7 +80,7 @@ export function ChaptersSection({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <BookmarkCheck className="h-4 w-4 text-ff-accent" />
-          <h2 className="text-[15px] font-semibold text-ff-text">
+          <h2 className="text-[15px] font-medium text-ff-text">
             Topics &amp; Chapters ({chapters.length})
           </h2>
         </div>
@@ -119,10 +119,10 @@ export function ChaptersSection({
                   seekTo(chap.start_ms);
                   onSeekChapter?.(chap.start_ms);
                 }}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
                   isActive
-                    ? "border-ff-accentBorder bg-ff-accentSoft text-ff-accent"
-                    : "border-ff-border bg-white text-ff-textSecondary hover:bg-ff-subtle"
+                    ? "border-ff-accentBorder bg-ff-accentSoft font-medium text-ff-accent"
+                    : "border-ff-border bg-white font-normal text-ff-textSecondary hover:bg-ff-subtle"
                 }`}
               >
                 {chap.title}
@@ -214,7 +214,7 @@ export function ChaptersSection({
                     {formatMsToTimestamp(chap.start_ms)}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13.5px] font-medium text-ff-text">
+                    <p className="text-[13.5px] font-normal text-ff-text">
                       {chap.title}
                     </p>
                     {chap.description && (

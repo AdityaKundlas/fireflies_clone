@@ -93,7 +93,7 @@ export function SummarySection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-ff-accent" />
-          <h2 className="text-[15px] font-semibold text-ff-text">Notes</h2>
+          <h2 className="text-[15px] font-medium text-ff-text">Notes</h2>
           {summary && (
             <span className="text-xs text-ff-textMuted">
               · {METHOD_LABEL[summary.generation_method]}
@@ -151,7 +151,7 @@ export function SummarySection({
 
       {/* Overview (clean document prose) */}
       <div>
-        <h3 className="mb-1.5 text-[13px] font-semibold text-ff-text">Overview</h3>
+        <h3 className="mb-1.5 text-[13px] font-medium text-ff-text">Overview</h3>
         {editing ? (
           <textarea
             rows={4}
@@ -170,7 +170,7 @@ export function SummarySection({
       {/* Key Points (inline blue timestamps matching 1:57) */}
       {summary && summary.key_points.length > 0 && (
         <div>
-          <h3 className="mb-2 text-[13px] font-semibold text-ff-text">Key Points</h3>
+          <h3 className="mb-2 text-[13px] font-medium text-ff-text">Key Points</h3>
           <ul className="list-disc space-y-2 pl-5 text-[14px] leading-[1.65] text-ff-textSecondary marker:text-ff-textMuted">
             {summary.key_points.map((pt, idx) => (
               <li key={idx}>
@@ -195,7 +195,7 @@ export function SummarySection({
       {/* Key Decisions */}
       {summary && summary.decisions.length > 0 && (
         <div>
-          <h3 className="mb-2 text-[13px] font-semibold text-ff-text">
+          <h3 className="mb-2 text-[13px] font-medium text-ff-text">
             Key Decisions
           </h3>
           <ul className="list-disc space-y-2 pl-5 text-[14px] leading-[1.65] text-ff-textSecondary marker:text-ff-accent">

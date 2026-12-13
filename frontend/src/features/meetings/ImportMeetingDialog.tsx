@@ -102,10 +102,10 @@ export function ImportMeetingDialog({
               setPreview(null);
               setErrorMsg(null);
             }}
-            className={`rounded px-3 py-1.5 text-xs font-medium ${
+            className={`rounded px-3 py-1.5 text-xs ${
               mode === "paste"
-                ? "bg-white text-ff-accent shadow-sm"
-                : "text-ff-textSecondary"
+                ? "bg-white font-medium text-ff-accent shadow-sm"
+                : "font-normal text-ff-textSecondary"
             }`}
           >
             Paste Transcript
@@ -117,10 +117,10 @@ export function ImportMeetingDialog({
               setPreview(null);
               setErrorMsg(null);
             }}
-            className={`rounded px-3 py-1.5 text-xs font-medium ${
+            className={`rounded px-3 py-1.5 text-xs ${
               mode === "file"
-                ? "bg-white text-ff-accent shadow-sm"
-                : "text-ff-textSecondary"
+                ? "bg-white font-medium text-ff-accent shadow-sm"
+                : "font-normal text-ff-textSecondary"
             }`}
           >
             Upload File (.txt / .json)

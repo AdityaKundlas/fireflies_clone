@@ -51,7 +51,7 @@ export function DeleteMeetingDialog({
       <div className="space-y-4">
         <p className="text-[13px] text-ff-textSecondary">
           Are you sure you want to delete{" "}
-          <span className="font-semibold text-ff-text">{meeting?.title}</span>?
+          <span className="font-medium text-ff-text">{meeting?.title}</span>?
           This action cannot be undone.
         </p>
 

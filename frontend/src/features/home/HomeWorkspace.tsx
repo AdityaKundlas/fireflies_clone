@@ -319,7 +319,7 @@ export function HomeWorkspace() {
                           size="sm"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-medium text-ff-text">
+                          <p className="truncate text-[13px] font-normal text-ff-text">
                             {m.title}
                           </p>
                           <p className="truncate text-[11px] text-ff-textMuted">
@@ -347,7 +347,7 @@ export function HomeWorkspace() {
                   <div className="mt-10 flex h-11 w-11 items-center justify-center rounded-xl bg-ff-accentSoft text-ff-accent">
                     <SectionIcon className="h-5 w-5" />
                   </div>
-                  <h2 className="mt-4 text-[17px] font-semibold text-ff-text">
+                  <h2 className="mt-4 text-[16px] font-medium text-ff-text">
                     {info.title}
                   </h2>
                   <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-ff-textMuted">

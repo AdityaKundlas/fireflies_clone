@@ -102,7 +102,7 @@ export function TranscriptSegmentRow({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span className="truncate text-[13px] font-semibold text-ff-text">
+              <span className="truncate text-[13px] font-medium text-ff-text">
                 {segment.speaker_name}
               </span>
               {speakerRole && (

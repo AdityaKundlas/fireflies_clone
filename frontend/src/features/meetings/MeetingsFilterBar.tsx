@@ -82,10 +82,10 @@ export function MeetingsFilterBar({
             <button
               type="button"
               onClick={() => onScopeTabChange("hosted")}
-              className={`rounded-md px-2 xl:px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`rounded-md px-2 xl:px-2.5 py-1 text-xs whitespace-nowrap transition-colors ${
                 scopeTab === "hosted"
-                  ? "bg-white text-ff-text shadow-ff-card"
-                  : "text-ff-textMuted hover:text-ff-text"
+                  ? "bg-white font-medium text-ff-text shadow-ff-card"
+                  : "font-normal text-ff-textMuted hover:text-ff-text"
               }`}
             >
               <span className="hidden xl:inline">Hosted by me</span>
@@ -94,10 +94,10 @@ export function MeetingsFilterBar({
             <button
               type="button"
               onClick={() => onScopeTabChange("shared")}
-              className={`rounded-md px-2 xl:px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`rounded-md px-2 xl:px-2.5 py-1 text-xs whitespace-nowrap transition-colors ${
                 scopeTab === "shared"
-                  ? "bg-white text-ff-text shadow-ff-card"
-                  : "text-ff-textMuted hover:text-ff-text"
+                  ? "bg-white font-medium text-ff-text shadow-ff-card"
+                  : "font-normal text-ff-textMuted hover:text-ff-text"
               }`}
             >
               <span className="hidden xl:inline">Shared with me</span>
@@ -170,7 +170,7 @@ export function MeetingsFilterBar({
                 <div className="flex-1 p-4">
                   {activePane === "participant" && (
                     <div className="space-y-2.5">
-                      <label className="block text-xs font-semibold text-ff-text">
+                      <label className="block text-xs font-medium text-ff-text">
                         Filter by participant name
                       </label>
                       <input
@@ -205,7 +205,7 @@ export function MeetingsFilterBar({
 
                   {activePane === "date" && (
                     <div className="space-y-2.5">
-                      <p className="text-xs font-semibold text-ff-text">Date Range</p>
+                      <p className="text-xs font-medium text-ff-text">Date Range</p>
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
@@ -265,7 +265,7 @@ export function MeetingsFilterBar({
 
                   {activePane === "source" && (
                     <div className="space-y-1.5">
-                      <p className="mb-2 text-xs font-semibold text-ff-text">
+                      <p className="mb-2 text-xs font-medium text-ff-text">
                         Captured From
                       </p>
                       {(
@@ -294,7 +294,7 @@ export function MeetingsFilterBar({
 
                   {activePane === "sort" && (
                     <div className="space-y-1.5">
-                      <p className="mb-2 text-xs font-semibold text-ff-text">Sort By</p>
+                      <p className="mb-2 text-xs font-medium text-ff-text">Sort By</p>
                       {(
                         [
                           { val: "newest", label: "Newest first" },

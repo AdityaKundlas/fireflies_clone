@@ -57,10 +57,10 @@ export function HomeSidebar({
           <button
             type="button"
             onClick={onNewChat}
-            className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors ${
+            className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors ${
               activeSection === "chat"
-                ? "bg-ff-hover text-ff-text"
-                : "text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+                ? "bg-ff-hover font-medium text-ff-text"
+                : "font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
             }`}
           >
             <Plus className="h-4 w-4 text-ff-textMuted" />
@@ -75,10 +75,10 @@ export function HomeSidebar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSection(item.id)}
-                className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors ${
+                className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors ${
                   active
-                    ? "bg-ff-accentSoft text-ff-accent"
-                    : "text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+                    ? "bg-ff-accentSoft font-medium text-ff-accent"
+                    : "font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
                 }`}
               >
                 <Icon
@@ -104,7 +104,7 @@ export function HomeSidebar({
       <div className="px-3 pt-2 border-t border-ff-borderSubtle">
         <Link
           href="/integrations"
-          className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text transition-colors"
+          className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text transition-colors"
         >
           <Layers className="h-4 w-4 text-ff-textMuted" />
           <span>Connectors</span>

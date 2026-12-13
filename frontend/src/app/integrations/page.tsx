@@ -90,10 +90,10 @@ export default function IntegrationsPage() {
               <button
                 type="button"
                 onClick={() => setTab("discover")}
-                className={`rounded-lg px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`rounded-lg px-4 py-1.5 text-[13px] transition-colors ${
                   tab === "discover"
-                    ? "bg-white text-ff-text shadow-ff-card"
-                    : "text-ff-textMuted hover:text-ff-text"
+                    ? "bg-white font-medium text-ff-text shadow-ff-card"
+                    : "font-normal text-ff-textMuted hover:text-ff-text"
                 }`}
               >
                 Discover
@@ -101,10 +101,10 @@ export default function IntegrationsPage() {
               <button
                 type="button"
                 onClick={() => setTab("connected")}
-                className={`rounded-lg px-4 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`rounded-lg px-4 py-1.5 text-[13px] transition-colors ${
                   tab === "connected"
-                    ? "bg-white text-ff-text shadow-ff-card"
-                    : "text-ff-textMuted hover:text-ff-text"
+                    ? "bg-white font-medium text-ff-text shadow-ff-card"
+                    : "font-normal text-ff-textMuted hover:text-ff-text"
                 }`}
               >
                 Connected (0)
@@ -142,10 +142,10 @@ export default function IntegrationsPage() {
                       key={cat}
                       type="button"
                       onClick={() => setCategory(cat)}
-                      className={`h-8 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                    className={`h-8 rounded-lg border px-3 text-xs transition-colors ${
                         category === cat
-                          ? "border-ff-accentBorder bg-ff-accentSoft text-ff-accent"
-                          : "border-ff-border bg-white text-ff-textSecondary hover:bg-ff-subtle"
+                          ? "border-ff-accentBorder bg-ff-accentSoft font-medium text-ff-accent"
+                          : "border-ff-border bg-white font-normal text-ff-textSecondary hover:bg-ff-subtle"
                       }`}
                     >
                       {cat}
@@ -178,7 +178,7 @@ export default function IntegrationsPage() {
                             {app.name.slice(0, 2).toUpperCase()}
                           </span>
                           <div>
-                            <h3 className="text-[14px] font-semibold text-ff-text">
+                            <h3 className="text-[14px] font-medium text-ff-text">
                               {app.name}
                             </h3>
                             <p className="text-[11px] text-ff-textMuted">

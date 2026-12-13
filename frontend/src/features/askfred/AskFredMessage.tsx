@@ -48,7 +48,7 @@ export function AskFredMessage({
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-500 text-[11px] font-semibold text-white">
             A
           </span>
-          <span className="text-xs font-semibold text-ff-text">You</span>
+          <span className="text-xs font-medium text-ff-text">You</span>
         </div>
         <p className="pl-8 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-ff-text">
           {message.content}
@@ -68,7 +68,7 @@ export function AskFredMessage({
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ff-accentSoft text-ff-accent">
             <Bot className="h-3.5 w-3.5" />
           </span>
-          <span className="text-xs font-semibold text-ff-text">AskFred</span>
+          <span className="text-xs font-medium text-ff-text">AskFred</span>
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
               isFallback
@@ -104,7 +104,7 @@ export function AskFredMessage({
 
         {citations.length > 0 && (
           <div className="space-y-1.5 pt-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-ff-textMuted">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ff-textMuted">
               Sources ({citations.length})
             </p>
             <div className="space-y-1.5">

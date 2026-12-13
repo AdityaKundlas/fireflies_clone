@@ -111,10 +111,10 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setScope("personal")}
-                className={`rounded-md py-1.5 font-medium transition-colors ${
+                className={`rounded-md py-1.5 transition-colors ${
                   scope === "personal"
-                    ? "bg-white text-ff-text shadow-ff-card"
-                    : "text-ff-textMuted hover:text-ff-text"
+                    ? "bg-white font-medium text-ff-text shadow-ff-card"
+                    : "font-normal text-ff-textMuted hover:text-ff-text"
                 }`}
               >
                 Personal
@@ -125,10 +125,10 @@ export default function SettingsPage() {
                   setScope("team");
                   showToast("Team workspace settings are coming soon.", "info");
                 }}
-                className={`rounded-md py-1.5 font-medium transition-colors ${
+                className={`rounded-md py-1.5 transition-colors ${
                   scope === "team"
-                    ? "bg-white text-ff-text shadow-ff-card"
-                    : "text-ff-textMuted hover:text-ff-text"
+                    ? "bg-white font-medium text-ff-text shadow-ff-card"
+                    : "font-normal text-ff-textMuted hover:text-ff-text"
                 }`}
               >
                 Team
@@ -144,10 +144,10 @@ export default function SettingsPage() {
                     key={item.id}
                     type="button"
                     onClick={() => setSection(item.id)}
-                    className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] font-medium transition-colors ${
+                    className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition-colors ${
                       active
-                        ? "bg-ff-hover text-ff-text"
-                        : "text-ff-textSecondary hover:bg-ff-subtle hover:text-ff-text"
+                        ? "bg-ff-hover font-medium text-ff-text"
+                        : "font-normal text-ff-textSecondary hover:bg-ff-subtle hover:text-ff-text"
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-ff-textMuted" />
@@ -220,7 +220,7 @@ export default function SettingsPage() {
 
               <div className="rounded-xl border border-ff-border bg-white p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h1 className="text-[15px] font-semibold text-ff-text">
+                  <h1 className="text-[15px] font-medium text-ff-text">
                     Workspace Mode
                   </h1>
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
@@ -241,7 +241,7 @@ export default function SettingsPage() {
                   <div className="divide-y divide-ff-borderSubtle rounded-xl border border-ff-border bg-white">
                     <div className="flex items-start justify-between gap-4 p-4">
                       <div>
-                        <p className="text-[14px] font-medium text-ff-text">
+                        <p className="text-[14px] font-normal text-ff-text">
                           Auto-scroll transcript during playback
                         </p>
                         <p className="mt-0.5 text-xs text-ff-textMuted">
@@ -258,7 +258,7 @@ export default function SettingsPage() {
                     <div className="space-y-2.5 p-4">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="text-[14px] font-medium text-ff-text">
+                          <p className="text-[14px] font-normal text-ff-text">
                             Default meeting language
                           </p>
                           <p className="mt-0.5 text-xs text-ff-textMuted">
@@ -281,7 +281,7 @@ export default function SettingsPage() {
                     <div className="flex items-start justify-between gap-4 p-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="text-[14px] font-medium text-ff-text">
+                          <p className="text-[14px] font-normal text-ff-text">
                             Auto-join calendar meetings
                           </p>
                           <span className="rounded bg-ff-accentSoft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-ff-accent">

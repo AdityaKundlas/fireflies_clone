@@ -33,7 +33,7 @@ export function AskFredCitation({
             <Play className="h-2.5 w-2.5 fill-current" />
             {formatMsToTimestamp(citation.start_ms)}
           </span>
-          <span className="truncate text-xs font-semibold text-ff-text">
+          <span className="truncate text-xs font-medium text-ff-text">
             {citation.speaker_name}
           </span>
         </div>

@@ -63,10 +63,10 @@ export function ChannelsSidebar({
               key={item.id}
               type="button"
               onClick={() => onSelectChannel(item.id)}
-              className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-[13px] font-medium transition-colors ${
+              className={`flex h-10 w-full items-center justify-between rounded-lg px-3 text-[13px] transition-colors ${
                 active
-                  ? "bg-ff-accentSoft text-ff-accent"
-                  : "text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+                  ? "bg-ff-accentSoft font-medium text-ff-accent"
+                  : "font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
               }`}
             >
               <span className="flex items-center gap-2.5 truncate">
@@ -97,7 +97,7 @@ export function ChannelsSidebar({
               onClick={() =>
                 showToast("Custom workspace channels are coming soon.", "info")
               }
-              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-md border border-ff-border bg-white px-3 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-md border border-ff-border bg-white px-3 text-xs font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Channel</span>

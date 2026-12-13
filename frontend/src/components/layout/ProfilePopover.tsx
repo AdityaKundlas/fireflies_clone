@@ -36,7 +36,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
             <div className="flex flex-col justify-between border-b sm:border-b-0 sm:border-r border-ff-border bg-white p-4">
               <div className="space-y-3.5">
                 <div>
-                  <p className="text-[14px] font-semibold text-ff-text">
+                  <p className="text-[14px] font-medium text-ff-text">
                     Hi Aditya
                   </p>
                   <p className="truncate text-xs text-ff-textMuted">
@@ -63,7 +63,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/meetings"
-                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
                     >
                       <span>Meetings Notebook</span>
                       <Video className="h-3.5 w-3.5 text-ff-textMuted" />
@@ -72,7 +72,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/settings"
-                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
                     >
                       <span>Settings</span>
                       <Settings className="h-3.5 w-3.5 text-ff-textMuted" />
@@ -81,7 +81,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
                   <DropdownMenu.Item asChild>
                     <Link
                       href="/integrations"
-                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
+                      className="flex items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text focus:outline-none"
                     >
                       <span>Integrations</span>
                     </Link>
@@ -110,7 +110,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
             {/* Right companion & workflow cards matching live popover structure */}
             <div className="hidden sm:flex flex-col justify-between gap-2.5 bg-ff-subtle p-3.5">
               <div className="rounded-lg border border-ff-border bg-white p-3">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-ff-text">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-ff-text">
                   <Laptop className="h-4 w-4 text-sky-500" />
                   <span>Desktop App</span>
                 </div>
@@ -129,7 +129,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
               </div>
 
               <div className="rounded-lg border border-ff-border bg-white p-3">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-ff-text">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-ff-text">
                   <Smartphone className="h-4 w-4 text-pink-500" />
                   <span>Mobile &amp; Browser Capture</span>
                 </div>
@@ -148,7 +148,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
               </div>
 
               <div className="rounded-lg border border-ff-border bg-white p-3">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-ff-text">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-ff-text">
                   <Chrome className="h-4 w-4 text-emerald-600" />
                   <span>AskFred Assistant</span>
                 </div>
@@ -168,7 +168,7 @@ export function ProfilePopover({ children }: ProfilePopoverProps) {
                     <Sparkles className="h-3.5 w-3.5" />
                   </span>
                   <div>
-                    <p className="text-xs font-semibold text-ff-text">
+                    <p className="text-xs font-medium text-ff-text">
                       Fireflies Scheduler
                     </p>
                     <p className="text-[11px] text-ff-textMuted">

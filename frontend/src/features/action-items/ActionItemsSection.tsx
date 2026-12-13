@@ -173,7 +173,7 @@ export function ActionItemsSection({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <CheckSquare className="h-4 w-4 text-ff-accent" />
-          <h2 className="text-[15px] font-semibold text-ff-text">
+          <h2 className="text-[15px] font-medium text-ff-text">
             Action Items
           </h2>
           <span className="text-xs text-ff-textMuted">
@@ -263,7 +263,7 @@ export function ActionItemsSection({
         <div className="space-y-4">
           {groupedItems.map((group) => (
             <div key={group.assignee} className="space-y-1.5">
-              <h3 className="text-[13px] font-semibold text-ff-text">
+              <h3 className="text-[13px] font-medium text-ff-text">
                 {group.assignee}
               </h3>
 

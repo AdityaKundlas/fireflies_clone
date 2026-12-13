@@ -231,12 +231,12 @@ function NotepadWorkspaceInner({
             >
               {/* Clean Document Header Block */}
               <div className="border-b border-ff-borderSubtle pb-4">
-                <h1 className="text-[20px] font-semibold leading-snug tracking-tight text-ff-text">
+                <h1 className="text-[20px] font-semibold leading-snug tracking-[-0.01em] text-ff-text">
                   {meeting.title}
                 </h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ff-textMuted">
                   {leadParticipant && (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-ff-textSecondary">
+                    <span className="inline-flex items-center gap-1.5 font-normal text-ff-textSecondary">
                       <AvatarBadge
                         name={leadParticipant.name}
                         color={leadParticipant.avatar_color}

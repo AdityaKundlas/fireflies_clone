@@ -79,7 +79,7 @@ export function NotepadHeader({
               # My Meetings
             </Link>
             <span className="hidden sm:inline text-ff-textMuted">/</span>
-            <span className="truncate font-medium text-ff-text">{meeting.title}</span>
+            <span className="truncate font-normal text-ff-text">{meeting.title}</span>
           </nav>
 
           <DropdownMenu.Root>
@@ -171,10 +171,10 @@ export function NotepadHeader({
             <button
               type="button"
               onClick={() => onPanelModeChange("split")}
-              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 transition-colors ${
                 panelMode === "split"
-                  ? "bg-white text-ff-accent shadow-ff-card"
-                  : "text-ff-textMuted hover:text-ff-text"
+                  ? "bg-white font-medium text-ff-accent shadow-ff-card"
+                  : "font-normal text-ff-textMuted hover:text-ff-text"
               }`}
             >
               <Columns2 className="h-3 w-3" />
@@ -183,10 +183,10 @@ export function NotepadHeader({
             <button
               type="button"
               onClick={() => onPanelModeChange("summary")}
-              className={`rounded px-2 py-0.5 font-medium transition-colors ${
+              className={`rounded px-2 py-0.5 transition-colors ${
                 panelMode === "summary"
-                  ? "bg-white text-ff-accent shadow-ff-card"
-                  : "text-ff-textMuted hover:text-ff-text"
+                  ? "bg-white font-medium text-ff-accent shadow-ff-card"
+                  : "font-normal text-ff-textMuted hover:text-ff-text"
               }`}
             >
               Notes
@@ -194,10 +194,10 @@ export function NotepadHeader({
             <button
               type="button"
               onClick={() => onPanelModeChange("transcript")}
-              className={`rounded px-2 py-0.5 font-medium transition-colors ${
+              className={`rounded px-2 py-0.5 transition-colors ${
                 panelMode === "transcript"
-                  ? "bg-white text-ff-accent shadow-ff-card"
-                  : "text-ff-textMuted hover:text-ff-text"
+                  ? "bg-white font-medium text-ff-accent shadow-ff-card"
+                  : "font-normal text-ff-textMuted hover:text-ff-text"
               }`}
             >
               Transcript
@@ -209,7 +209,7 @@ export function NotepadHeader({
               <button
                 type="button"
                 title="Export meeting"
-                className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-md border border-ff-border bg-white px-2.5 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+                className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-md border border-ff-border bg-white px-2.5 text-xs font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export</span>
@@ -249,7 +249,7 @@ export function NotepadHeader({
             type="button"
             onClick={handleCopyTimestampLink}
             title="Copy link at current timestamp"
-            className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-md border border-ff-border bg-white px-2.5 text-xs font-medium text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
+            className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-md border border-ff-border bg-white px-2.5 text-xs font-normal text-ff-textSecondary hover:bg-ff-hover hover:text-ff-text"
           >
             <Link2 className="h-3.5 w-3.5" />
             <span>Copy Link</span>

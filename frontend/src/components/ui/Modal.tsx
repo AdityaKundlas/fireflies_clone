@@ -30,7 +30,7 @@ export function Modal({
         >
           <div className="flex items-start justify-between gap-3 border-b border-ff-border px-5 py-4">
             <div className="min-w-0">
-              <Dialog.Title className="text-[15px] font-semibold text-ff-text">
+              <Dialog.Title className="text-[15px] font-medium text-ff-text">
                 {title}
               </Dialog.Title>
               {description && (

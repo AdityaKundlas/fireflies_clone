@@ -285,7 +285,7 @@ export function MeetingsLibrary() {
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-ff-accentSoft text-ff-accent">
                       <Bot className="h-6 w-6" />
                     </div>
-                    <h2 className="text-[15px] font-semibold text-ff-text">
+                    <h2 className="text-[15px] font-medium text-ff-text">
                       Let a voice agent take your meetings
                     </h2>
                     <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ff-textMuted">
@@ -306,7 +306,7 @@ export function MeetingsLibrary() {
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-ff-subtle text-ff-textMuted">
                       <Users className="h-6 w-6" />
                     </div>
-                    <h2 className="text-[15px] font-semibold text-ff-text">
+                    <h2 className="text-[15px] font-medium text-ff-text">
                       Shared meetings are coming soon
                     </h2>
                     <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ff-textMuted">
@@ -339,7 +339,7 @@ export function MeetingsLibrary() {
                 ) : isError ? (
                   <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                     <AlertCircle className="mb-3 h-8 w-8 text-red-500" />
-                    <h2 className="text-[15px] font-semibold text-ff-text">
+                    <h2 className="text-[15px] font-medium text-ff-text">
                       Unable to load meetings
                     </h2>
                     <p className="mt-1 max-w-md text-xs text-ff-textMuted">
@@ -361,7 +361,7 @@ export function MeetingsLibrary() {
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-ff-accentSoft text-ff-accent">
                       <Video className="h-6 w-6" />
                     </div>
-                    <h2 className="text-[15px] font-semibold text-ff-text">
+                    <h2 className="text-[15px] font-medium text-ff-text">
                       {hasFilters
                         ? "No meetings match your filters"
                         : "No meetings in your notebook yet"}
@@ -399,7 +399,7 @@ export function MeetingsLibrary() {
                   <div>
                     {groupedMeetings.map((group) => (
                       <section key={group.label}>
-                        <div className="sticky top-0 z-10 border-b border-ff-borderSubtle bg-white/95 backdrop-blur-sm px-5 py-2 text-xs font-medium text-ff-textMuted">
+                      <div className="sticky top-0 z-10 border-b border-ff-borderSubtle bg-white/95 backdrop-blur-sm px-5 py-2 text-xs font-normal text-ff-textMuted">
                           {group.label}
                         </div>
                         {group.items.map((meeting) => (
